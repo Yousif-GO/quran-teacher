@@ -82,34 +82,6 @@ All speech recognition models powering Quran Teacher were trained, curated, quan
 
 ---
 
-## Building & Publishing with Android Studio
-
-- **Application ID:** `io.github.quran.teacher` (debug installs side-by-side as `io.github.quran.teacher.debug`)
-- **JDK:** Java 21
-- **Android SDK:** `compileSdk = 36`
-
-### Open in Android Studio
-1. Open this folder (`quran-teacher`) directly in **Android Studio**.
-2. Wait for Gradle Sync to finish (uses `debug` variant automatically with zero Firebase/keystore setup required).
-3. Run on a device/emulator or generate a signed Play Store App Bundle via **Build → Generate Signed App Bundle / APK → Android App Bundle (`.aab`) → `release`**.
-
-### Command Line Build & Tests
-```bash
-# Build debug APK
-./gradlew :app:assembleDebug
-
-# Build release Android App Bundle (sign via Android Studio or -PSTORE_FILE=... properties)
-./gradlew :app:bundleRelease
-
-# Run core Memorization, Kids Mode & Tasmee' unit tests
-./gradlew :app:testDebugUnitTest \
-  --tests "com.quran.labs.androidquran.kidsclassroom.KidsClassroomTest" \
-  --tests "com.quran.labs.androidquran.memorization.TajweedLipSyncAndStreamingAsrTest" \
-  --tests "com.quran.labs.androidquran.memorization.tasmee.TasmeeMonotonicMatcherTest"
-```
-
----
-
 ## Contact, Support & Contributing
 
 Quran Teacher is maintained independently at **https://github.com/Yousif-GO/quran-teacher**. Please do **not** contact Quran.com for issues specific to Quran Teacher.
@@ -124,4 +96,4 @@ Quran Teacher is maintained independently at **https://github.com/Yousif-GO/qura
 
 - **Upstream Foundation:** Built with deep gratitude upon **[Quran for Android (Quran.com)](https://github.com/quran/quran_android)** under the **GNU General Public License v3.0 ([LICENSE](LICENSE))**. Please explore and support [Quran.com's official apps](https://quran.com).
 - **Data Sources:** Madani images from [quran/quran.com-images](https://github.com/quran/quran.com-images), recitations from [QuranicAudio](https://quranicaudio.com), tafsir & translations from [QuranEnc](https://quranenc.com), [King Saud University Electronic Moshaf Project](https://quran.ksu.edu.sa), [tafsir.app](https://tafsir.app), and [Tanzil](http://tanzil.net).
-- **Non-Profit Commitment:** Consistent with both **Quran for Android** (`GPL-3.0`) and **Tilawi Quran ASR** (`CC-BY-NC-4.0`), this project is strictly **free and non-profit** — no ads, no paid tiers, no commercial exploitation.
+- **Non-Profit Commitment:** Consistent with both **Quran for Android** (`GPL-3.0`) , this project is strictly **free and non-profit** — no ads, no paid tiers, no commercial exploitation.
