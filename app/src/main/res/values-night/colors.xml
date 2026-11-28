@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="toolbar">@color/surface</color>
+  <color name="toolbar_text">#ffffffff</color>
+  <color name="toolbar_icon_tint">#ffffffff</color>
+  <color name="accent_navy_gold">#ffe2af56</color>
+  <color name="header_background">#ff424242</color>
+  <color name="header_text_color">@color/sura_number_color</color>
+  <color name="sura_number_color">#7fffffff</color>
+  <color name="surface">#ff212121</color>
+  <color name="secondary_dark_background">#ff303030</color>
+  <color name="ripple_dark">#33ffffff</color>
+  <color name="title_color">#ffffffff</color>
+  <color name="sura_details_color">#b2ffffff</color>
+  <color name="toolbar_secondary_text">#ffffffff</color>
+  <color name="panel_background_color">#ff212121</color>
+  <color name="icon_tint">#ffffffff</color>
+  <color name="download_button_background">#ff556f79</color>
+
+  <color name="ayah_bookmark_color">#ff81c784</color>
+
+  <color name="highlight_list_yellow">#ffffd54f</color>
+  <color name="highlight_list_green">#ff81c784</color>
+  <color name="highlight_list_blue">#ff64b5f6</color>
+  <color name="highlight_list_pink">#fff06292</color>
+  <color name="highlight_list_purple">#ffba68c8</color>
+  <color name="unhighlighted_bookmark_color">#ff90a4ae</color>
+
+  <color name="default_text">#ffffffff</color>
+
+  <color name="text_primary">#ffffffff</color>
+  <color name="text_hint_color">#80ffffff</color>
+
+  <!-- Memorization (Hifz) Hide & Reveal Colors - Night -->
+  <color name="mushaf_paper_color">#ff121212</color>
+  <color name="memorization_bar_bg">#ff24282e</color>
+  <color name="memorization_bar_stroke">#33ffffff</color>
+  <color name="memorization_selected_bg">#ffe2af56</color>
+  <color name="memorization_selected_text">#ff000000</color>
+  <color name="memorization_unselected_text">#ffffffff</color>
+</resources>

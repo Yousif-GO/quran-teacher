@@ -1,0 +1,2 @@
+<p><b>Quran Teacher</b> is a free, non-profit, open-source, and 100% offline Quran reading and memorization app for Android — built with gratitude upon the open-source <i>Quran for Android (Quran.com)</i> foundation.</p>
+<p>It combines crystal-clear Madani &amp; Tajweed Mushaf reading with an interactive Listen &amp; Repeat Memorization Classroom, a dedicated Full Kids Mode with Progress Islands, and on-device Live Recitation (Tasmee') powered by free, open FastConformer ONNX speech models — with zero cloud audio upload and zero telemetry.</p>

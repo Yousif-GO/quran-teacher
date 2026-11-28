@@ -1,0 +1,6 @@
+dependencies {
+   implementation project(':pages:madani')
+   implementation project(':pages:common:madani')
+   implementation project(':pages:data:madani')
+   implementation project(':feature:recitation')
+}

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="madani_title">Classic Madani Mushaf</string>
+  <string name="madani_description">The classic Madani script.</string>
+  <string name="tajweed_title">مصحف التجويد (Tajweed Mushaf)</string>
+  <string name="tajweed_description">Madani Mushaf with color-coded Tajweed rules (مصحف المدينة ملون بأحكام التجويد).</string>
+</resources>

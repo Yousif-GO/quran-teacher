@@ -1,0 +1,13 @@
+plugins {
+  id 'quran.android.library.android'
+  alias libs.plugins.metro
+}
+
+android.namespace 'com.quran.labs.androidquran.common.drawing'
+
+dependencies {
+  implementation project(":common:pages")
+  implementation project(":common:data")
+
+  implementation libs.androidx.annotation
+}

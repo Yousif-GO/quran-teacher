@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="madani_title">مصحف المدينة المنورة</string>
+  <string name="madani_description">مصحف المدينة المنورة بالرسم العثماني الكلاسيكي.</string>
+  <string name="tajweed_title">مصحف التجويد</string>
+  <string name="tajweed_description">مصحف المدينة المنورة ملون بأحكام التجويد.</string>
+</resources>

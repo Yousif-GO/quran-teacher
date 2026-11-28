@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="toolbar">@color/surface</color>
+  <color name="toolbar_text">#ff44464e</color>
+  <color name="toolbar_icon_tint">#ff44464e</color>
+  <color name="toolbar_secondary_text">#ff44464e</color>
+
+  <color name="surface">#fffaf8f7</color>
+  <color name="accent_navy_gold">#ff1f6fb2</color>
+  <color name="secondary_dark_background">#ffffffff</color>
+  <color name="header_background">#dee2e6</color>
+  <color name="header_text_color">@color/sura_number_color</color>
+  <color name="ripple_dark">#1f000000</color>
+  <color name="title_color">#212529</color>
+  <color name="sura_number_color">#ff212529</color>
+  <color name="sura_details_color">#ff6c757d</color>
+  <color name="nav_status_bar_colors">#ff424242</color>
+  <color name="transparent_actionbar_color">#AA000000</color>
+  <color name="panel_background_color">@color/toolbar</color>
+  <color name="translation_hdr_color">#ff777777</color>
+  <color name="translation_sura_header">#fff1ecd8</color>
+  <color name="translation_sura_header_sepia">#ffefddbe</color>
+  <color name="translation_sura_header_night">#ff424242</color>
+  <color name="translation_verse_text_color">#ff858383</color>
+  <color name="translation_verse_background_color">#0d000000</color>
+  <color name="translation_verse_background_night_color">#ff333333</color>
+  <color name="translation_text_color">#ff444444</color>
+  <color name="translation_footnote_color">#ff999999</color>
+  <color name="translation_divider_color">#17000000</color>
+
+  <color name="translation_ayah_selected_color">#ffe0f2f1</color>
+  <color name="translation_ayah_selected_color_night">#ff2d2d2d</color>
+  <color name="overlay_text_color">#ff505050</color>
+  <color name="inactive">#9e9e9e</color>
+  <color name="selection_highlight">#404694A6</color>
+  <color name="audio_highlight">#4046A646</color>
+  <color name="note_highlight">#40EBEB21</color>
+  <color name="bookmark_highlight">#40A4A4A4</color>
+  <color name="translation_highlight">#ff33b5e5</color>
+  <color name="panel_label">@color/accent_color</color>
+  <color name="notification_color">#ff112e44</color>
+  <color name="audio_notification_color">@color/download_button_background</color>
+  <color name="audio_notification_background_color">#ffd8d8d8</color>
+  <color name="ayah_bookmark_color">#ff2e7d32</color>
+  <color name="download_button_background">#ffe8f4f8</color>
+
+  <color name="icon_tint">#ff212529</color>
+  <color name="indicator_color">@color/accent_color</color>
+  
+  
+  <color name="snackbar_background_color">@color/download_button_background</color>
+  <color name="overlay_panel">#dd000000</color>
+  <color name="navbar_night_color">#ff000000</color>
+  <color name="toast_background_color">#e6eeeeee</color>
+  <color name="toast_text_color">#ff000000</color>
+  <color name="toast_background_color_night">#ff2d2d2d</color>
+  <color name="toast_text_color_night">#ffffffff</color>
+
+  <!--
+    highlights as they appear in a list. the page itself uses the pale HighlightColors, which
+    are too weak to read as a colour against a light row, so lists use a darker ramp instead.
+  -->
+  <color name="highlight_list_yellow">#fff9a825</color>
+  <color name="highlight_list_green">#ff2e7d32</color>
+  <color name="highlight_list_blue">#ff1565c0</color>
+  <color name="highlight_list_pink">#ffad1457</color>
+  <color name="highlight_list_purple">#ff6a1b9a</color>
+  <!-- an ayah bookmark with no highlight on it - deliberately not one of the five above -->
+  <color name="unhighlighted_bookmark_color">#ff546e7a</color>
+  <!-- reading bookmarks -->
+
+  <color name="default_text">#ff000000</color>
+
+  <color name="text_primary">#ff212121</color>
+  <color name="disabled_color">#ffbdbdbd</color>
+  <color name="text_hint_color">#ff9e9e9e</color>
+
+  <!-- Memorization (Hifz) Hide & Reveal Colors -->
+  <color name="mushaf_paper_color">#fffdf8</color>
+  <color name="memorization_bar_bg">#f5f7fa</color>
+  <color name="memorization_bar_stroke">#25000000</color>
+  <color name="memorization_selected_bg">#1f6fb2</color>
+  <color name="memorization_selected_text">#ffffff</color>
+  <color name="memorization_unselected_text">#44464e</color>
+</resources>

@@ -1,0 +1,728 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="app_name">معلم القرآن</string>
+  <string name="downloadPrompt_title">حمل الملفات المطلوبه؟</string>
+  <string name="downloadPrompt"> لكي يعمل التطبيق بنجاح تحتاج لتحميل بعض الملفات الان. إن لم يتم التحميل الان قد لا يعمل التطبيق بشكل صحيح و ستحتاج للاتصال بالإنترنت للقراءة. هل تود التحميل الان؟</string>
+  <string name="downloadImportantPrompt">هناك تحديث هام صغير على ملفات الصور على هاتفكم. هل تود  تحميل الملف حالا؟</string>
+  <string name="downloadPrompt_ok">نعم</string>
+  <string name="downloadPrompt_no">لا</string>
+  <string name="downloading_message">يرجى الإنتظار حتى نهاية التحميل</string>
+  <string name="extracting_title">تجهيز…</string>
+  <string name="menu_about">عنا</string>
+  <string name="menu_other_apps">تطبيقات أخرى‎</string>
+  <string name="menu_settings">الإعدادات</string>
+  <string name="menu_jump_last_page">الصفحة الأخيرة</string>
+  <string name="menu_bookmarks">المرجعيات</string>
+  <string name="menu_bookmarks_page">مرجعيات الصفحات</string>
+  <string name="menu_sort">تغيير الترتيب</string>
+  <string name="menu_sort_date">تاريخ الإضافة</string>
+  <string name="menu_sort_location">موقعها في القرآن</string>
+  <string name="menu_translation">التفسير/الترجمة</string>
+  <string name="menu_back_to_page">إلى التلاوة</string>
+  <string name="menu_help">مساعدة</string>
+  <string name="menu_search">بحث</string>
+  <string name="menu_get_translations">حمل التفاسير/التراجم</string>
+  <string name="menu_jump">انتقال سريع</string>
+  <string name="gotoPage">أدخل رقم الصفحة</string>
+  <string name="sura_and_ayah">السورة والآية</string>
+
+  <string name="help_title">الأسئلة المتداولة</string>
+  <string name="help">
+        &lt;b&gt;كيف يتمّ تشغيل الصّوت؟&lt;/b&gt;
+        &lt;br/&gt;
+        افتح صفحة القرآن ، انقر على الصفحة مرّةً واحدة. في أسفل الصّفحة ستجد زر تشغيل الصّوت و اسم القارئ الذي تودّ تحميله. لاختيار القارئ انقر على اسم القارئ الموجود لتظهر لك باقي قائمة القراء. ولتحميل الصّوت اضغط على زر التّشغيل للتّحميل وللاستماع للصّفحة التي أنت عليها أو لتحميل السّورة
+        &lt;br/&gt;
+        &lt;br/&gt;&lt;b&gt;كيف أحصل على التّرجمة؟&lt;/b&gt;
+        &lt;br/&gt;افتح صفحةً من المصحف، انقر على الشّاشة مرّةً واحدةً، سيظهر لك شريطٌ بالأعلى ، ستجد أيقونةً بالأعلى على شكل كرةٍ أرضيّةٍ (وقد تجد أيقونة التّرجمة في بعض الأجهزة مدرجةً تحت زر القائمة الموجود بالشّريط العُلوي الذي على شكل ثلاث نقاطٍ بالطّول )، بالنّقر عليها ستذهب بك لصفحةٍ يمكنك من خلالها اختيار وتحميل التّرجمة التي تودّ تحميلها وبعد التّحميل عُد مرّةً أخرى وانقر على أيقونة الكرة الأرضيّة لترى التّرجمة التي تمّ تحميلها.
+        &lt;br/&gt;
+        &lt;br/&gt;&lt;b&gt;كيف يتمّ إضافة صفحةٍ للمرجعيّات؟&lt;/b&gt;
+        &lt;br/&gt;انقر على الصفحة التي تودّ إضافتها للمرجعيّات، سيظهر لك شريطٌ بالأعلى وعلى يمين الشّريط ستجد أيقونةً على شكل نجمةٍ بالنّقر عليها سيتمّ تغيير شكلها إلى شكلٍ مُصمتٍ وبالتّالي يكون تمّ حفظ الصّفحة للمرجعيّات. ولحذف تلك الصّفحة من المرجعيّات قم مرّةً أخرى بالذَّهاب لتلك الصّفحة وانقر مرّةً أخرى على النّجمة لإلغاء كونها من المرجعيّات
+        &lt;br/&gt;
+        &lt;br/&gt;&lt;b&gt;كيف يُمْكنني تكبير الخط؟&lt;/b&gt;
+        &lt;br/&gt; للصّفحات العربي يُمكنك وضع جهازك على الوضع الأُفقي، فيُمكنك من خلال ذلك الحصول على حجمٍ أكبر للخط. وللتّرجمة اذهب للإعدادات و اختر حجم التّرجمة.
+        &lt;br/&gt;
+        &lt;br/&gt;&lt;b&gt;كيف يُمكنني إرسال آيةٍ؟&lt;/b&gt;
+        &lt;br/&gt;
+         أثناء قراءتك اضغط على الآية ضغطةً طويلةً ستظهر لك قائمةٌ بها عِدّة اختياراتٍ منها الإرسال ومنها تسجيل الآية في المرجعيّات، نسخ الآية، و تفسير الآية.
+    </string>
+
+  <string name="search_hint">بحث في القرآن</string>
+  <string name="quranSearchType">آيات القرآن</string>
+  <string name="search_full_results">نتائج كاملة</string>
+  <string name="search_entire_mushaf">ابحث في المصحف بأكمله</string>
+
+  <!-- Shown above search results when we receive a search request. -->
+  <plurals name="search_results">
+    <item quantity="zero">لا توجد نتائج في البحث عن \"%1$s\"</item>
+    <item quantity="one">نتيجة واحده في البحث عن \"%1$s\"</item>
+    <item quantity="two">نتيجتان في البحث عن \"%1$s\"</item>
+    <item quantity="few">%2$d نتائج في البحث عن \"%1$s\"</item>
+    <item quantity="many">%2$d نتيجة في البحث عن \"%1$s\"</item>
+    <item quantity="other">%2$d نتيجة في البحث عن \"%1$s\"</item>
+  </plurals>
+
+  <!-- Search messages -->
+  <string name="found_in_sura">  سورة (%1$d) %2$s: %3$d (صفحة %4$d)</string>
+  <string name="no_results">لا توجد نتائج ل \"%s\"</string>
+  <string name="no_arabic_search_available">لتفعيل البحث بالعربية يجب تحميل قاعدة البيانات.. هل ترغب في ذلك ؟</string>
+  <string name="get_arabic_search_db">حمل قاعدة البيانات</string>
+
+  <!-- Quran Preference Activity -->
+  <string name="appearance">سمة التطبيق</string>
+  <string name="prefs_volume_key_navigation_title">تصفح بمفاتيح الصوت</string>
+  <string name="prefs_volume_key_navigation_summary">استخدم مفاتيح الصوت للتصفح بين الصفحات</string>
+  <string name="prefs_category_reading">إعدادات القراءة</string>
+  <string name="prefs_category_translation">إعدادات التفسير والترجمة</string>
+  <string name="prefs_category_display_settings">إعدادات العرض</string>
+  <string name="prefs_lock_orientation_title">اﻹبقاء على وضع العرض</string>
+  <string name="prefs_lock_orientation_summary_on">وضع العرض سيتم الحفاظ عليه</string>
+  <string name="prefs_lock_orientation_summary_off">وضع العرض يتغير تلقائيا</string>
+  <string name="prefs_landscape_orientation_title">الوضع اﻷفقي</string>
+  <string name="prefs_landscape_orientation_summary_on">سيتم استخدام الوضع اﻷفقي</string>
+  <string name="prefs_landscape_orientation_summary_off">سيتم استخدام الوضع الرأسي</string>
+  <string name="prefs_overlay_page_info_title">عرض بيانات الصفحة</string>
+  <string name="prefs_overlay_page_info_summary">عرض رقم الصفحة، اسم السورة، ورقم الجزء أثناء القراءة</string>
+  <string name="prefs_display_marker_title">التنبيه</string>
+  <string name="prefs_display_marker_summary">عرض تنبيه عند الوصول إلى بداية الربع أو الجزء</string>
+  <string name="prefs_highlight_bookmarks_title">تعليم المرجعيات</string>
+  <string name="prefs_highlight_bookmarks_summary">علم الآيات التي وضعت في المرجعيات</string>
+  <string name="prefs_translation_text_title">خط التفسير والترجمة</string>
+  <string name="prefs_translations">التفسير والترجمة</string>
+  <string name="prefs_translations_summary">حمّل واختر التفاسير والتراجم</string>
+  <string name="prefs_ayah_before_translation_title">عرض اﻵية مع التفسير</string>
+  <string name="prefs_ayah_before_translation_summary">اختر لعرض الآية مع التفسير</string>
+  <string name="prefs_use_dyslexic_font_title">Dyslexia friendly font</string>
+  <string name="prefs_use_dyslexic_font_summary">Display translations in dyslexia friendly font</string>
+  <string name="prefs_category_download">خيارات التحميل</string>
+  <string name="prefs_streaming_title">استماع عبر اﻻنترنت</string>
+  <string name="prefs_streaming_summary">" سيتم تشغيل الصوت عبر اﻻنترنت (لن يتم تنزيل الملفات على الجهاز)"</string>
+  <string name="prefs_download_amount_title">كم التحميل</string>
+  <string name="prefs_download_amount_summary">كم التحميل للتلاوات غير المتصلة</string>
+  <string name="prefs_audio_manager_summary">تحميل وإدارة الملفات الصوتية</string>
+  <string name="prefs_app_location_title">مكان التطبيق</string>
+  <string name="prefs_app_location_summary">اختر الذاكرة التي سيتم تخزين الملفات عليها</string>
+  <string name="prefs_sdcard_internal">الذاكرة الداخلية</string>
+  <string name="prefs_sdcard_external">الذاكرة الخارجية %1$d</string>
+  <string name="prefs_app_size">مساحة التطبيق</string>
+  <string name="prefs_calculating_app_size">جاري حساب مساحة التطبيق</string>
+  <string name="prefs_copying_app_files">جاري نسخ ملفات التطبيق</string>
+  <string name="prefs_err_moving_app_files">حدث خطأ اثناء نقل ملفات التطبيق</string>
+  <string name="prefs_no_enough_space_to_move_files">لا يوجد مساحة كافية لنقل ملفات التطبيق</string>
+  <string name="prefs_dual_page_mode_title">وضع الصفحتين المتجاورتين</string>
+  <string name="prefs_dual_page_mode_enabled">عرض صفحتين متجاورتين في الوضع الأفقي</string>
+  <string name="prefs_dual_page_mode_disabled">عرض صفحة واحدة في الوضع الأفقي</string>
+  <string name="prefs_import_title">استيراد</string>
+  <string name="prefs_import_summary">استيراد الإشارات المرجعية والعلامات</string>
+  <string name="prefs_send_logs_title">إرسال السجلات</string>
+  <string name="prefs_send_logs_summary">إرسال سجلات التصحيح للمطور</string>
+  <string name="prefs_sura_translated_name_summary">إظهار أسماء السور مترجمة</string>
+  <string name="prefs_sura_translated_name_title">ترجمة أسماء السور</string>
+  <!-- Preferences End -->
+
+  <string name="downloaded_translations">الملفات المحملة</string>
+  <string name="available_translations">الملفات المتاحة للتحميل</string>
+  <string name="dialog_ok">موافق</string>
+
+  <!-- tafaseer -->
+  <string name="see_tafseer_of_verse">تفسير الآية تابع للآية %d (انقر للعرض).</string>
+
+  <!-- translation updates -->
+  <string name="update_available">هناك تحديثات</string>
+  <string name="translation_updates_available">هناك تحديثات للتراجم والتفاسير. هل ترغب في تحميلها الآن؟</string>
+  <string name="translation_dialog_yes">نعم</string>
+  <string name="translation_dialog_later">لاحقا</string>
+
+  <string name="quran_rob3">ربع</string>
+  <string name="quran_nos">نصف</string>
+  <string name="quran_talt_arb3">ثلاثة أرباع</string>
+  <string name="quran_hizb">الحزب</string>
+  <string name="quran_juz2">الجزء</string>
+  <string name="quran_page">الصفحة</string>
+  <string name="quran_sura">سورة</string>
+  <string name="quran_ayah">آية %1$d</string>
+  <string name="quran_ayah_details">%1$s - آية %2$s، جزء %3$s</string>
+  <string name="quran_sura_title">سُورَةُ %1$s</string>
+
+  <string name="sura_ayah_notification_str">سُورَةُ %1$s، آية %2$d</string>
+  <string name="sura_ayah_sharing_str">سُورَةُ %1$s: %2$d</string>
+
+  <string name="juz2_description">الجزء %1$s</string>
+  <string name="manzil_description">منزل %1$s</string>
+  <string name="page_description">صفحة %1$s، جزء %2$s</string>
+  <string name="highlighting_database">جاري تحميل الملفات المطلوبة</string>
+  <string name="timing_database">جاري تحميل الملفات المطلوبة</string>
+
+  <!-- download statuses and errors -->
+  <string name="download_successful">تم التحميل</string>
+  <string name="download_processing">جاري تجهيز الملفات…</string>
+  <string name="download_error_general">لم يتم تحميل الملفات</string>
+  <string name="download_error_disk">لا توجد مساحة كافية للتخزين</string>
+  <string name="download_error_network">لا يمكن اﻻتصال بالانترنت</string>
+  <string name="download_error_perms">الصلاحيات غير كافية لتحميل الملفات</string>
+  <string name="download_error_invalid_download">الملفات المحملة تالفة</string>
+  <string name="download_error_invalid_download_retry">هناك ملف تالف، جاري إعادة التحميل</string>
+  <string name="download_error_network_retry">لا يمكن اﻻتصال بالانترنت، جاري إعادة المحاولة…</string>
+  <string name="notification_download_canceled">تم إلغاء التحميل</string>
+  <string name="sdcard_error">لم يتم العثور على بطاقه الذاكرة الرقمية. أعد وضعها و حاول مرة أخرى.</string>
+
+  <!-- downloading dialogs -->
+  <string name="process_progress">جاري اﻹعداد %1$d / %2$d</string>
+  <string name="download_retry">أعد المحاولة</string>
+  <string name="download_cancel">إلغاء</string>
+  <string name="download_extra_data">لدعم الترجمة و المشاركة يجب تحميل بعض
+       الملفات .. حمل الأن؟</string>
+  <!-- translation database stuff -->
+  <string name="remove_dlg_title">امسح التفسير/الترجمة؟</string>
+  <string name="remove_dlg_msg">هل ترغب في حذف %1$s؟</string>
+  <string name="error_getting_translation_list">لم يتم تحميل الملف المطلوب، من فضلك أعد المحاولة</string>
+  <string name="search_data">بيانات البحث</string>
+  <string name="need_translation">لم يتم تحميل أي تفسير أو ترجمة</string>
+  <string name="get_translations">حمّل التفسير أو الترجمة</string>
+
+  <!-- help -->
+  <string name="email_us">تطبيق معلم القرآن هو مشروع مفتوح المصدر مستقل مبني بامتنان على تطبيق قرآن أندرويد (Quran.com). للاستفسارات أو الإبلاغ عن المشاكل أو اقتراح الميزات، يُرجى زيارة مستودع المشروع على GitHub: https://github.com/Yousif-GO/quran-teacher/issues</string>
+
+  <!-- sura metainfo -->
+  <string name="makki">مكية</string>
+  <string name="madani">مدنية</string>
+  <plurals name="verses">
+    <item quantity="zero">آية</item>
+    <item quantity="one">آية</item>
+    <item quantity="two">آيتان</item>
+    <item quantity="few">%s آيات</item>
+    <item quantity="many">%s آية</item>
+    <item quantity="other">%s آية</item>
+  </plurals>
+
+  <!-- ayah action panel -->
+  <string name="play_restrict_range">" شغل ما تم اختياره من الآيات فقط"</string>
+  <string name="play_verses_range">تشغيل مجموعة الآيات:</string>
+  <string name="play_each_verse">تشغيل كل آية:</string>
+  <string name="play_apply">تطبيق</string>
+  <string name="play_apply_and_play">تطبيق وتشغيل</string>
+
+  <string-array name="repeatValues">
+    <item>مرة واحدة</item>
+    <item>مرتان</item>
+    <item>ثلاث مرات</item>
+    <item>لانهائي</item>
+  </string-array>
+
+  <string name="playback_prompt_title">بدء التشغيل من:</string>
+  <string name="starting_page_label">أول الصفحة</string>
+
+  <!-- long press -->
+  <string name="ayah_copied_popup">تم نسخ الآية</string>
+
+  <!-- bookmarks & tags contextual action bar -->
+  <string name="tag_bookmark">تصنيف المرجعية</string>
+  <string name="delete_tag">حذف التصنيف</string>
+  <string name="delete">حذف</string>
+  <string name="edit_tag">تعديل الصنف</string>
+  <string name="new_tag">صنف جديد</string>
+
+  <!-- tag dialog -->
+  <string name="tag_dlg_title">صنف</string>
+  <string name="tag_name">اسم الصنف</string>
+
+  <!-- bookmark & tag list -->
+  <string name="bookmarks_list_empty">لا توجد أي مرجعيات</string>
+
+  <string name="prefs_use_arabic_summary_on">سيتم تحويل التطبيق إلى اللغة العربية</string>
+  <string name="prefs_use_arabic_title">الوضع العربي</string>
+  <string name="play">تشغيل</string>
+  <string name="stop">إيقاف</string>
+  <string name="playback_speed">سرعة التشغيل:</string>
+
+  <string name="downloadTabletPrompt">تم تحسين الصور الخاصه بالتابلت. هل تود تحميلها الان؟</string>
+  <string name="menu_sort_group_by_tags">رتب حسب التصنيفات</string>
+  <string name="about_description">معلم القرآن هو تطبيق مجاني غير ربحي يعمل بالكامل دون إنترنت لقراءة وتحفيظ القرآن الكريم، مبني على المشروع مفتوح المصدر قرآن أندرويد (Quran.com). لا تنسوا جميع المساهمين من صالح دعائكم.</string>
+  <string name="about_project_category">المشروع ونسب الفضل</string>
+  <string name="about_github_repo">معلم القرآن على GitHub</string>
+  <string name="about_github_repo_summary">الكود المصدري والإصدارات والتوثيق (Yousif-GO/quran-teacher)</string>
+  <string name="about_upstream_credit">مبني على قرآن أندرويد (Quran.com)</string>
+  <string name="about_upstream_credit_summary">مبني بامتنان على الكود مفتوح المصدر لفريق Quran.com برخصة GPL-3.0</string>
+  <string name="about_asr_models">نماذج التعرف الصوتي للقرآن (Hugging Face)</string>
+  <string name="about_asr_models_summary">نماذج FastConformer مجانية تعمل دون إنترنت بالكامل (yousifgamalo/quran-asr-onnx)</string>
+  <string name="about_data_sources">مصادر المعلومات</string>
+  <string name="about_images">الصور</string>
+  <string name="about_madani_images">صور صفحات القرآن الموجودة بالتطبيق مصدرها مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة</string>
+  <string name="about_naskh_images">صور صفحات القرآن الموجودة بتطبيق النسخ مأخوذه بتصريح من SHL Info Systems</string>
+  <string name="prefs_category_advanced">خيارات متقدمة</string>
+  <string name="prefs_category_advanced_summary">استيراد وتصدير المرجعيات وإعدادات أخرى</string>
+  <string name="prefs_export_title">تصدير</string>
+  <string name="prefs_export_summary">تصدير نسخة من المرجعيات و التصنيفات.</string>
+  <string name="prefs_page_type_title">نوع طباعة المصحف (تجريبي )</string>
+  <string name="prefs_page_type_summary">اختر نوع الصفحات</string>
+
+  <string name="import_data">استيراد البيانات</string>
+  <string name="import_data_and_merge">إذا قمت باستيراد هذا الملف، فسيضيف %1$d مرجعيات و %2$d تصنيفات إلى بياناتك الحالية. استيراد؟</string>
+  <string name="import_successful">تم الاستيراد بنجاح</string>
+  <string name="export_data_error">خطأ في استيراد البيانات.</string>
+  <string name="warning">تحذير</string>
+
+  <string name="recent_pages">آخر المتصفحات</string>
+  <string name="old_page_bookmarks">مرجعيات الصفحات القديمة</string>
+
+  <plurals name="bookmark_tag_deleted">
+    <item quantity="zero">لم يتم حذف عناصر</item>
+    <item quantity="one">تم حذف عنصر واحد</item>
+    <item quantity="two">تم حذف عنصران</item>
+    <item quantity="few">تم حذف %d عناصر</item>
+    <item quantity="many">تم حذف %d عنصر</item>
+  </plurals>
+  <string name="undo">تراجع</string>
+
+  <!-- bookmarks empty state -->
+  <string name="bookmarks_empty_title">لا توجد مرجعيات بعد</string>
+  <string name="bookmarks_empty_subtitle">اضغط على أيقونة المرجعية لحفظ صفحة، أو اضغط مطولاً على آية لحفظها كمرجعية.</string>
+  <string name="reading_bookmark">علامة موضع القراءة</string>
+  <string name="reading_bookmarks">علامات موضع القراءة</string>
+  <string name="reading_bookmark_movable_education_title">هذه علامة قراءة قابلة للنقل</string>
+  <string name="reading_bookmark_movable_education_body">حفظ علامة القراءة يستبدل القديمة. لحفظ عدة آيات، اضغط مطولاً على آية وأضفها إلى مجموعة.</string>
+  <string name="reading_bookmark_moved_from">نُقلت من %1$s</string>
+  <string name="reading_bookmark_dismiss_education">إغلاق</string>
+  <string name="notification_channel_download">تحميل ملفات القرآن</string>
+  <string name="notification_channel_audio">تلاوة القرآن</string>
+  <string name="next">التالي</string>
+  <string name="previous">السابق</string>
+  <string name="tag_blank_tag_error">لا يمكن أن يكون اسم التصنيف فارغًا</string>
+  <string name="tag_duplicate_tag_error">التصنيف مكرر، اكتب تصنيفا جديدا</string>
+  <string name="more_translations">المزيد من الترجمات والتفاسير</string>
+  <string name="prefs_preview">معاينة</string>
+  <string name="menu_show_date">إظهار تاريخ الإضافة</string>
+  <string name="pause">وقف مؤقت</string>
+  <string name="prefs_category_dual_screen">تفضيلات الصفحتين المتجاورتين</string>
+  <string name="prefs_split_page_and_translation_title">عرض صفحة من المصحف وأخرى من الترجمة</string>
+  <string name="prefs_split_page_and_translation_summary">عند تفعيل الصفحتين المتجاورتين، تعرض صفحة المصحف والترجمة معا</string>
+  <string name="move_up">تحريك للأعلى</string>
+  <string name="move_down">تحريك للأسفل</string>
+  <string name="delete_translation">حذف الترجمة</string>
+  <string name="prefs_megabytes_int">%1$d م ب</string>
+  <string name="storage_permission_please_restart">يرجى إعادة تشغيل التطبيق لتفعيل الإذن</string>
+  <string name="storage_permission_rationale">تطبيق قرآن يحتاج إلى إذنك بالوصول إلى الذاكرة الخارجية. التطبيق سيعمل دون الإذن، لكن عند مسح البيانات أو حذف التطبيق، ستحذف جميع صفحات المصحف والبيانات والصوت. هل تريد الإذن لتطبيق قرآن؟</string>
+  <string name="about_contributors_summary">تقدير لمساهمي Quran.com ومساهمي معلم القرآن — ساهم معنا عبر GitHub</string>
+  <string name="about_contributors">المساهمون والمساهمة</string>
+  <string name="about_others">المساهمة والتواصل</string>
+  <string name="about_contact_us">تواصل معنا والإبلاغ عن المشاكل</string>
+  <string name="about_contact_us_summary">لطرح الأسئلة أو الإبلاغ عن الأخطاء عبر GitHub Issues (Yousif-GO/quran-teacher)</string>
+  <string name="about_discussions">مناقشات المجتمع</string>
+  <string name="about_discussions_summary">شارك أفكارك ومقترحاتك عبر GitHub Discussions</string>
+  <string name="about_quran_com_apps">تطبيقات Quran.com الرسمية (شكر وتقدير)</string>
+  <string name="about_quran_com_apps_summary">استكشف التطبيقات الرسمية لفريق Quran.com الذي بُني التطبيق على أساسه مفتوح المصدر</string>
+  <string name="other_apps_dialog_title">المصدر المفتوح وتطبيقات أخرى</string>
+  <string name="other_apps_dialog_message">تطبيق معلم القرآن مشروع مستقل غير ربحي مفتوح المصدر، مبني بامتنان على تطبيق قرآن أندرويد (Quran.com).</string>
+  <string name="other_apps_option_github">معلم القرآن على GitHub (الكود والإصدارات)</string>
+  <string name="other_apps_option_models">نماذج الذكاء الاصطناعي للقرآن (Hugging Face)</string>
+  <string name="other_apps_option_quran_com">تطبيقات Quran.com الرسمية (شكر وتقدير)</string>
+  <string name="about_open_source">مشاريع مفتوحة المصدر</string>
+  <string name="about_furqan" translatable="false">الباحث القرآني (tafsir.app)</string>
+  <string name="about_quran_ksu">مشروع المصحف الإلكتروني</string>
+  <string name="about_quran_ksu_summary">مشروع المصحف الإلكتروني بجامعة الملك سعود هو مصدر عدد من التفاسير والترجمات المستخدمة في التطبيق. وهو أيضا مصدر تلاوة الشيخ أيمن سويد.</string>
+  <string name="about_quranicaudio_summary">التلاوات الصوتية المتصلة</string>
+  <string name="about_furqan_summary">النص العثماني والتفاسير العربية</string>
+  <string name="about_quran_enc" translatable="false">موسوعة القرآن الكريم</string>
+  <string name="about_quran_enc_summary">الترجمات لعدد من اللغات</string>
+  <string name="about_tanzil" translatable="false">تنزيل</string>
+  <string name="about_tanzil_summary">ترجمات لبعض اللغات</string>
+  <string name="please_wait">الرجاء الانتظار…</string>
+  <string name="exported_data">صدرت البيانات إلى %1$s</string>
+  <string name="about_noorhidayat_summary">خط نورحِرا وترجمة مفتي تقي</string>
+  <string name="about_qaloon_images">صور صفحات القرآن برواية قالون مأخوذة بتصريح من Nous-Mêmes Éditions Et Diffusion (تونس)</string>
+  <string name="audio_updated_title">تحديث الملفات الصوتية</string>
+  <string name="audio_updated_text">تم تحديث عدد من الملفات الصوتية. تطبيق قرآن حذف نسختك القديمة من هذه الملفات لتتمكن من تنزيل النسخ الجديدة عند تشغيلك لهذه الملفات في المرة القادمة.</string>
+  <string name="import_data_error">ملف النسخة الاحتياطية تالف (أو فشلت قراءة النسخة الاحتياطية)</string>
+  <string name="import_data_permissions_error">فشلت قراءة ملف النسخة الاحتياطية بسبب فقدان الإذن</string>
+  <string name="please_grant_permissions">رجاء امنح الإذن في الإعدادات</string>
+  <string name="about_noorhidayat" translatable="false">نور وهداية (Noorhidayat)</string>
+  <string name="kitkat_external_message">بسبب قيود الأندرويد، إذا اخترت تخزين ملفات قرآن على الذاكرة الخارجية ثم مسحت التطبيق أو بيانات قرآن أندرويد، ستحذف جميع صفحات المصحف والصوت ولابد من تحميلها مجددا. هل ترغب في استعمال الذاكرة الخارجية؟</string>
+  <string name="scoped_storage_message">بسبب القيود الجديدة في أندرويد 11، تخزين بيانات التطبيق في
+    مكان غير مجلد التطبيق الافتراضي قد يؤدي إلى عدم تمكن التطبيق من الوصول لملفاته في إصدارات أندرويد
+    القادمة، هل ترغب في نقل البيانات على أية حال؟
+  </string>
+  <string name="comma">"،"</string>
+
+  <!-- memorization hide & reveal mode -->
+  <string name="memorization_mode">وضع التحفيظ</string>
+  <string name="memorization_full_ayah">إظهار آية كاملة</string>
+  <string name="memorization_word_by_word">كلمة بكلمة</string>
+  <string name="memorization_single_word">كلمة واحدة فقط</string>
+  <string name="memorization_single_word_tajweed">تجويد كلمة واحدة</string>
+  <string name="memorization_word_window">نافذة الكلمات (آخر ٤ كلمات)</string>
+  <string name="memorization_exit">الخروج من وضع التحفيظ</string>
+  <string name="hide_quran_text">إخفاء النص (كل الصفحات)</string>
+  <string name="show_quran_text">إظهار النص (كل الصفحات)</string>
+  <string name="reveal_full_ayah">إظهار آية كاملة</string>
+  <string name="reveal_word_by_word">كلمة بكلمة</string>
+  <string name="reveal_single_word">كلمة واحدة</string>
+  <string name="reveal_single_word_tajweed">تجويد كلمة</string>
+  <string name="reveal_word_window">نافذة الكلمات</string>
+  <string name="reset_hidden_text">إخفاء كل الصفحات مجدداً</string>
+  <string name="memorization_tap_hint_ayah">اضغط على الصفحة لإظهار الآية التالية (%1$d/%2$d)</string>
+  <string name="memorization_tap_hint_word">اضغط على الصفحة لإظهار الكلمة التالية (%1$d/%2$d)</string>
+  <string name="memorization_tap_hint_single_word">اضغط لإظهار الكلمة التالية فقط (%1$d/%2$d)</string>
+  <string name="memorization_tap_hint_single_word_tajweed">اضغط لإظهار تجويد الكلمة التالية (%1$d/%2$d)</string>
+  <string name="memorization_tap_hint_window">اضغط للكلمة التالية · نافذة (%1$d/%2$d)</string>
+  <string name="memorization_page_completed">تم إظهار الصفحة · اضغط للانتقال للصفحة التالية</string>
+  <string name="tajweed_mushaf_short">مصحف التجويد</string>
+  <string name="madani_mushaf_short">مصحف المدينة</string>
+
+  <!-- memory flashcards -->
+  <string name="memory_flashcards_title">بطاقات الحفظ</string>
+  <string name="memory_flashcards_subtitle">التكرار المتباعد في مصحف التجويد ووضع التحفيظ</string>
+  <string name="memory_flashcards_menu">بطاقات الحفظ</string>
+  <string name="notification_channel_flashcards">بطاقات حفظ القرآن</string>
+  <string name="flashcard_notification_channel_desc">تنبيهات منبثقة عند حلول موعد مراجعة بطاقات حفظ القرآن</string>
+  <string name="flashcard_due_notification_title">لديك %1$s بطاقات حفظ مستحقة للمراجعة</string>
+  <string name="flashcard_due_notification_body">%1$s ⟵ %2$s</string>
+  <string name="flashcard_enable_reminders_title">تفعيل التنبيهات المنبثقة للبطاقات المستحقة</string>
+  <string name="flashcard_enable_reminders_desc">استلام إشعارات منبثقة حتى عندما يكون التطبيق مغلقاً أو في وضع السكون</string>
+  <string name="flashcard_enable_button">تفعيل</string>
+  <string name="flashcard_create_section_title">إنشاء بطاقة حفظ (من : إلى)</string>
+  <string name="flashcard_single_sura_mode">سورة واحدة</string>
+  <string name="flashcard_multi_sura_mode">نطاق عدة سور</string>
+  <string name="flashcard_sura_label">السورة</string>
+  <string name="flashcard_to_sura_label">إلى سورة</string>
+  <string name="flashcard_from_ayah_label">من آية</string>
+  <string name="flashcard_to_ayah_label">إلى آية</string>
+  <string name="flashcard_cue_from_badge">من</string>
+  <string name="flashcard_cue_to_badge">إلى</string>
+  <string name="flashcard_single_page_label">صفحة %1$s</string>
+  <string name="flashcard_page_range_label">صفحات %1$s–%2$s</string>
+  <string name="flashcard_create_button">إنشاء بطاقة الحفظ</string>
+  <string name="flashcard_schedule_title">جدول التكرار المتباعد (مرتبة حسب موعد المراجعة)</string>
+  <string name="flashcard_schedule_steps_text">٢٠ د • ١ س • ٩ س • ٢٤ س • ٧٢ س • ٧ ي • ١٤ ي • ٣٠ ي • ٦٠ ي • ١٢٠ ي • ٢٤٠ ي • ٣٦٠ ي</string>
+  <string name="flashcard_review_due_now_button">مراجعة البطاقات المستحقة الآن (%1$s)</string>
+  <string name="flashcard_empty_state">اختر نطاق الآيات (من : إلى) أعلاه لإنشاء أول بطاقة حفظ.</string>
+  <string name="flashcard_status_due_now">مستحقة الآن • جاهزة للمراجعة</string>
+  <string name="flashcard_due_in_minutes">المراجعة القادمة بعد %1$s دقيقة</string>
+  <string name="flashcard_due_in_hours">المراجعة القادمة بعد %1$s ساعة</string>
+  <string name="flashcard_due_in_days">المراجعة القادمة بعد %1$s يوم</string>
+  <string name="flashcard_tap_to_open_hint">اضغط للفتح في المصحف ←</string>
+  <string name="flashcard_delete_confirm_page_title">تأكيد حذف البطاقة</string>
+  <string name="flashcard_delete_confirm_page_message">هل أنت متأكد من رغبتك في حذف بطاقة الحفظ هذه؟ لا يمكن التراجع عن هذا الإجراء.</string>
+  <string name="flashcard_delete_confirm_button">حذف البطاقة</string>
+  <string name="flashcard_delete_cancel_button">إلغاء</string>
+  <string name="flashcard_rate_dialog_title">تقييم بطاقة الحفظ</string>
+  <string name="flashcard_rate_dialog_message">%1$s\n⟵ %2$s\n\nكيف كان تذكرك لهذه البطاقة؟</string>
+  <string name="flashcard_rate_good">جيد (%1$s)</string>
+  <string name="flashcard_rate_repeat">إعادة (%1$s)</string>
+  <string name="flashcard_next_card_toast">البطاقة التالية: صفحة %1$s</string>
+  <string name="flashcard_session_complete_toast">اكتملت جلسة مراجعة بطاقات الحفظ!</string>
+  <string name="select_reciter_title">اختيار القارئ</string>
+  <string name="select_reciter_with_current">اختيار القارئ (%1$s)</string>
+  <string name="play_page_audio_menu">تشغيل التلاوة</string>
+
+  <!-- non-quran / hadith text flashcards -->
+  <string name="flashcard_tab_quran">آيات القرآن</string>
+  <string name="flashcard_tab_text">حديث ونصوص</string>
+  <string name="flashcard_text_create_header">لصق نص لإنشاء بطاقة فورية</string>
+  <string name="flashcard_text_create_subtitle">التقسيم الذكي لكلمات الوجه والظهر</string>
+  <string name="flashcard_text_try_sample">تجربة نموذج</string>
+  <string name="flashcard_text_paste_clipboard">لصق</string>
+  <string name="flashcard_text_source_label">عنوان أو مصدر النص (مثال: حديث شريف - عمدة الأحكام)</string>
+  <string name="flashcard_text_source_default">حديث شريف / نص مختار</string>
+  <string name="flashcard_text_input_placeholder">الصق الحديث أو النص هنا... سيتم تلقائياً استخراج أول الكلمات كوجه للبطاقة والنص الكامل في الظهر للإظهار كلمة بكلمة.</string>
+  <string name="flashcard_text_auto_hint_4_words">تحديد التلميح تلقائياً (٤ كلمات)</string>
+  <string name="flashcard_text_fast_reveal_pace">إيقاع كشف الكلمات السريع (+ كلمتين)</string>
+  <string name="flashcard_text_create_button">إنشاء البطاقة الآن</string>
+  <string name="flashcard_text_tashkeel_tip">يدعم التطبيق النصوص المشكولة بالكامل (بالحركات والتنوين والشدات وعلامات الوقف) أثناء التسميع التدريجي.</string>
+  <string name="flashcard_text_word_count_badge">%1$s كلمة</string>
+  <string name="flashcard_text_empty_warning">الرجاء كتابة أو لصق نص أولاً</string>
+  <string name="flashcard_text_tap_to_study_hint">اضغط للتسميع كلمة بكلمة ←</string>
+  <string name="flashcard_study_header_subtitle">حفظ متون ونصوص مختارة</string>
+  <string name="flashcard_study_card_counter">بطاقة %1$s من %2$s</string>
+  <string name="flashcard_study_front_badge">الوجه: البداية والتلميح</string>
+  <string name="flashcard_study_back_badge">الظهر: النص الكامل كلمة بكلمة</string>
+  <string name="flashcard_study_tap_or_flip_hint">انقر أو اقلب للكشف التدريجي</string>
+  <string name="flashcard_study_show_text_action">إظهار النص</string>
+  <string name="flashcard_study_revealed_words_label">الكلمات المكتشفة:</string>
+  <string name="flashcard_study_revealed_words_count">%1$s من %2$s كلمة</string>
+  <string name="flashcard_study_reveal_next_one">كشف الكلمة التالية (+ كلمة)</string>
+  <string name="flashcard_study_reveal_next_two">كشف الكلمتين التاليتين (+ كلمتين)</string>
+  <string name="flashcard_study_reveal_all">إظهار الكل</string>
+  <string name="flashcard_study_reset_words">إعادة البدء</string>
+  <string name="flashcard_study_flip_card">قلب البطاقة</string>
+  <string name="flashcard_study_eval_title">التقييم الذاتي بعد التسميع:</string>
+  <string name="flashcard_study_eval_algo">خوارزمية التكرار المتباعد</string>
+  <string name="flashcard_study_rate_again">نسيت (%1$s)</string>
+  <string name="flashcard_study_rate_hard">بصعوبة (%1$s)</string>
+  <string name="flashcard_study_rate_good">تذكرت بسهولة (%1$s)</string>
+  <string name="flashcard_study_listen_tts">استماع</string>
+
+  <!-- configurable word window & memorization range repetition -->
+  <string name="memorization_word_window_menu_zero">نافذة الكلمات (٠ - بدون كلمات)</string>
+  <string name="memorization_word_window_menu_words">نافذة الكلمات (آخر %1$s كلمات)</string>
+  <string name="memorization_word_window_menu_one">نافذة الكلمات (آخر كلمة)</string>
+  <string name="memorization_word_window_menu_ayah">نافذة الكلمات (آخر آية كاملة)</string>
+  <string name="word_window_sheet_title">عدد كلمات النافذة</string>
+  <string name="word_window_sheet_subtitle">اختر عدد الكلمات الظاهرة من الآية السابقة أثناء التسميع كلمة بكلمة (من ٠ إلى آية كاملة)</string>
+  <string name="word_window_option_zero">٠ (بدون كلمة)</string>
+  <string name="word_window_option_one">كلمة %1$s</string>
+  <string name="word_window_option_words">%1$s كلمات</string>
+  <string name="word_window_option_ayah">آية (الآية السابقة كاملة)</string>
+  <string name="word_window_apply_button">تطبيق نافذة الكلمات</string>
+
+  <string name="memorization_repeat_range">تكرار نطاق الحفظ</string>
+  <string name="memorization_repeat_range_active">تكرار الحفظ (%1$s · %2$s)</string>
+  <string name="memorization_repeat_sheet_title">تحديد الآيات والتكرار للحفظ</string>
+  <string name="memorization_repeat_sheet_subtitle">استمر بالضغط على الصفحة للكشف من أول آية في نطاقك حتى آخر آية، ثم الرجوع تلقائياً لصفحة البداية والتكرار</string>
+  <string name="memorization_repeat_tip_highlight">ملاحظة: يمكنك أيضاً الضغط مطولاً على آية البداية ثم التقليب للصفحة التالية والضغط مطولاً على آية النهاية لتظليل النطاق مباشرة.</string>
+  <string name="memorization_repeat_quick_current_page">الصفحة الحالية</string>
+  <string name="memorization_repeat_quick_include_next_page">+ الصفحة التالية</string>
+  <string name="memorization_repeat_count_label">عدد مرات التكرار</string>
+  <string name="memorization_repeat_unlimited">غير محدود (∞)</string>
+  <string name="memorization_repeat_unlimited_short">∞</string>
+  <string name="memorization_repeat_mode_label">طريقة الإظهار</string>
+  <string name="memorization_repeat_start_button">بدء الحفظ والتكرار</string>
+  <string name="memorization_repeat_stop_button">إيقاف التكرار</string>
+  <string name="memorization_repeat_loop_toast">إعادة النطاق (%1$s/%2$s)</string>
+  <string name="memorization_repeat_loop_unlimited_toast">إعادة النطاق (#%1$s · ∞)</string>
+  <string name="memorization_repeat_completed_toast">اكتمل تكرار الآيات المحددة بنجاح!</string>
+
+  <!-- Tilawi Kids Quran Classroom (Children Learning Mode — All 114 Surahs) -->
+  <string name="kids_classroom_tab_title">الأطفال</string>
+  <string name="children_learning_mode_menu">وضع تعليم الأطفال</string>
+  <string name="children_learning_mode_title">وضع تعليم الأطفال (المصحف كاملاً ١١٤ سورة)</string>
+  <string name="children_learning_mode_subtitle">المصحف المعلم للمنشاوي مع ترديد الأطفال والتسميع الحي لجميع سور القرآن (٦٢٣٦ آية)</string>
+  <string name="kids_classroom_header_title">فصل تعليم القرآن للأطفال</string>
+  <string name="kids_classroom_juz30_badge">١١٤ سورة · مصحف التجويد</string>
+  <string name="kids_mode_teacher_repeat">المعلم وترديد الأطفال</string>
+  <string name="kids_mode_recite_reveal">التسميع الحي</string>
+  <string name="kids_mode_teacher_repeat_ar_sub">المعلم وترديد الأطفال</string>
+  <string name="kids_mode_recite_reveal_ar_sub">التسميع الحي</string>
+  <string name="kids_surah_picker_label">سورة %2$s (%1$s)</string>
+  <string name="kids_ayah_picker_label">آية %1$s / %2$s</string>
+  <string name="kids_select_surah_dialog_title">اختر السورة (١–١١٤)</string>
+  <string name="kids_select_ayah_dialog_title">اختر الآية</string>
+  <string name="kids_search_surah_placeholder">ابحث باسم السورة أو رقمها…</string>
+  <string name="kids_open_in_mushaf">فتح في مصحف التجويد</string>
+  <string name="kids_step_sheikh">١. الشيخ</string>
+  <string name="kids_step_kids">٢. الأطفال</string>
+  <string name="kids_step_child">٣. دورك</string>
+  <string name="kids_step_child_two_step">٢. دورك</string>
+  <string name="kids_tasmee_streaming_active">🎙️ التسميع الحي — اتلُ الآية لإظهار الكلمات تباعاً (%1$s/%2$s)</string>
+  <string name="kids_tasmee_streaming_idle">اضغط ابدأ التسميع لإظهار كلمات الآية أثناء تلاوتك (%1$s/%2$s)</string>
+  <string name="kids_tasmee_start_btn">ابدأ التسميع</string>
+  <string name="kids_tasmee_stop_btn">إيقاف مؤقت</string>
+  <string name="kids_tasmee_hint_btn">تلميح +١</string>
+  <string name="kids_tasmee_reset_btn">إعادة الآية</string>
+  <string name="kids_classroom_stage_qari">👳‍♂️ الشيخ الحصري يتلو</string>
+  <string name="kids_classroom_stage_qari_minshawi">👳‍♂️ الشيخ المنشاوي يتلو</string>
+  <string name="kids_classroom_stage_kids">🧒 ترديد الأطفال خلف الشيخ</string>
+  <string name="kids_classroom_stage_child">🎙️ اقرأ الآن — تحدث بوضوح أو اضغط أنهيت</string>
+  <string name="kids_classroom_stage_child_repeat">🎙️ أعد القراءة مرة أخرى — تحدث بوضوح أو اضغط أنهيت</string>
+  <string name="kids_classroom_stage_scoring">✨ جاري تصحيح التلاوة والحركات…</string>
+  <string name="kids_classroom_stage_passed">🌟 أحسنت ما شاء الله! (%1$s%%)</string>
+  <string name="kids_classroom_stage_retry">🔁 حاول مرة أخرى (%1$s%%)</string>
+  <string name="kids_classroom_stage_retry_repeating">🔁 حاول مرة أخرى (%1$s%%) · جاري إعادة الآية…</string>
+  <string name="kids_classroom_stage_retry_recite_again">🔁 حاول مرة أخرى (%1$s%%) · أعد قراءة الآية من فضلك…</string>
+  <string name="kids_classroom_no_speech_repeating">🔁 لم يُلتقط صوت · جاري إعادة الآية…</string>
+  <string name="kids_classroom_no_speech_recite_again">🔁 لم يُسمع صوت واضح · أعد قراءة الآية من فضلك…</string>
+  <string name="kids_classroom_stop_loop_btn">إيقاف</string>
+  <string name="kids_classroom_stage_ready">جاهز · اضغط ابدأ الدرس أو تسميع مباشر</string>
+  <string name="kids_classroom_turn_badge">مقطع %1$s/%2$s</string>
+  <string name="kids_classroom_listen_repeat_btn">ابدأ الدرس</string>
+  <string name="kids_classroom_recite_only_btn">تسميع مباشر</string>
+  <string name="kids_classroom_stop_mic_btn">أنهيت القراءة</string>
+  <string name="kids_classroom_auto_next">انتقال تلقائي</string>
+  <string name="kids_classroom_prev_turn">السابق</string>
+  <string name="kids_classroom_next_turn">التالي</string>
+  <string name="kids_classroom_download_title">تنزيل ملفات المعلم الذكي بدون إنترنت (~١٣٢ م.ب)</string>
+  <string name="kids_classroom_download_subtitle">يتم تنزيل نموذج FastConformer INT8 والمصحف المعلم كاملاً (١١٤ سورة · ٦٢٣٦ آية) مرة واحدة للعمل بدون إنترنت.</string>
+  <string name="kids_classroom_download_btn">تنزيل الملفات الآن</string>
+  <string name="kids_classroom_downloading_progress">جاري تنزيل %1$s (%2$s%%)…</string>
+  <string name="kids_classroom_download_retry">إعادة المحاولة</string>
+  <string name="kids_classroom_mic_permission_needed">يلزم السماح بالميكروفون للاستماع إلى تلاوة الطفل ومتابعتها.</string>
+  <string name="kids_classroom_badge_correct">✓</string>
+  <string name="kids_classroom_badge_tashkeel">حركة</string>
+  <string name="kids_classroom_badge_word_error">خطأ</string>
+  <string name="kids_classroom_badge_missing">نسيان</string>
+  <string name="kids_classroom_no_speech_hint">لم يتم التقاط صوت واضح — اقرأ بصوت واضح قريباً من الميكروفون.</string>
+  <string name="kids_teacher_name">الأستاذ نور</string>
+  <string name="kids_minshawi_audio_title">الشيخ الحصري · إشارات الصوت</string>
+  <string name="kids_minshawi_audio_title_minshawi">الشيخ المنشاوي · إشارات الصوت</string>
+  <string name="kids_teacher_qari_section_title">القارئ المعلم</string>
+  <string name="kids_teacher_qari_husary">الحصري (المعلم)</string>
+  <string name="kids_teacher_qari_minshawi">المنشاوي (مع الأطفال)</string>
+  <string name="kids_audio_clues_enable">🔊 إشارات الصوت (إخفاء الأستاذ)</string>
+  <string name="kids_audio_clues_active">👤 إظهار الأستاذ</string>
+  <string name="kids_slow_mo_toggle">🔍 عرض بطيء (0.75×)</string>
+  <string name="kids_slow_mo_active">🔍 العرض البطيء 0.75×</string>
+  <string name="kids_tap_word_slow_mo_hint">اضغط على أي كلمة لإعادة سماعها ببطء (0.75×)</string>
+  <string name="kids_live_streaming_badge">تسميع لحظي مباشر</string>
+  <string name="kids_surah_map_btn">خريطة السور</string>
+  <string name="kids_map_title">خريطة مغامرة القرآن</string>
+  <string name="kids_map_subtitle">١١٤ سورة · اجمع ٣ نجوم لكل آية</string>
+  <string name="kids_map_back_desc">العودة للفصل</string>
+  <string name="kids_map_search_hint">ابحث باسم السورة أو رقمها…</string>
+  <string name="kids_map_filter_juz30">رحلة الأطفال (جزء عمّ والفاتحة)</string>
+  <string name="kids_map_filter_all">جميع السور (١١٤)</string>
+  <string name="kids_map_active_badge">الحالية</string>
+  <string name="kids_map_ayah_progress">إتقان %1$d من %2$d آية</string>
+  <string name="kids_tajweed_legend_madd6">مد ٦</string>
+  <string name="kids_tajweed_legend_madd4">مد ٤-٥</string>
+  <string name="kids_tajweed_legend_madd2">مد ٢</string>
+  <string name="kids_tajweed_legend_ghunnah">غنة</string>
+  <string name="kids_tajweed_legend_qalqalah">قلقلة</string>
+  <string name="kids_tajweed_legend_silent">صامت</string>
+
+  <!-- Live Recitation Follow-Along (Tasmee' / تسميع) Mode -->
+  <string name="live_tasmee_short">تسميع</string>
+  <string name="live_tasmee_menu">التسميع الحي (اقرأ وأظهر)</string>
+  <string name="live_tasmee_title">التسميع الصوتي المباشر (اقرأ وأظهر)</string>
+  <string name="live_tasmee_subtitle">متابعة صوتية فورية بدون إنترنت — تُكشف كلمات المصحف أثناء تلاوتك</string>
+  <string name="live_tasmee_listening_status">تسميع مباشر · آية %1$d:%2$d · الكلمة %3$d/%4$d</string>
+  <string name="live_tasmee_listening_idle">تسميع مباشر · ابدأ التلاوة لإظهار الكلمات</string>
+  <string name="live_tasmee_vad_voice_detected">تم التقاط الصوت · جاري التسجيل</string>
+  <string name="live_tasmee_vad_waiting">في الاستماع · اتلُ بصوت واضح</string>
+  <string name="kids_vad_voice_detected">تم التقاط الصوت · جاري التسجيل</string>
+  <string name="kids_vad_waiting">في الاستماع · بانتظار التلاوة</string>
+  <string name="live_tasmee_warming_up">جاري تجهيز نموذج التسميع الذكي بدون إنترنت…</string>
+  <string name="live_tasmee_downloading">جاري تنزيل نموذج التسميع (%1$d%%)…</string>
+  <string name="live_tasmee_skipped_badge">تلميح %1$d</string>
+  <string name="live_tasmee_stop">إيقاف</string>
+  <string name="live_tasmee_mic_permission_needed">يلزم السماح بالميكروفون لتشغيل وضع التسميع الصوتي المباشر.</string>
+  <string name="live_tasmee_mic_cd">ميكروفون التسميع الحي. اضغط للإيقاف.</string>
+  <string name="kids_play_button_cd">تشغيل درس الأطفال. اضغط للتشغيل أو الإيقاف.</string>
+  <string name="memorization_options_menu">خيارات التلاوة والحفظ</string>
+  <string name="memorization_options_sheet_title">خيارات الحفظ والتسميع</string>
+  <string name="memorization_options_sheet_subtitle">صفحة المصحف كاملة — اضغط زر الخيارات الهادئ في أي وقت</string>
+  <string name="kids_options_sheet_subtitle">المصحف المعلم للمنشاوي وترديد الأطفال — اضغط زر الخيارات في أي وقت</string>
+  <string name="kids_memorization_mode_title">تحفيظ الأطفال (المعلم والأطفال)</string>
+  <string name="kids_memorization_mode_subtitle">الشيخ المنشاوي وترديد الأطفال مع إخفاء الكلمات للتسميع من الذاكرة</string>
+  <string name="options_section_voice_modes">التسميع الصوتي وتحفيظ الأطفال</string>
+  <string name="options_section_mushaf_tools">أدوات المصحف والصوتيات</string>
+  <string name="kids_exit_mode_button">إنهاء وضع تعليم الأطفال</string>
+  <string name="kids_prev_ayah_cd">الآية السابقة</string>
+  <string name="kids_next_ayah_cd">الآية التالية</string>
+  <string name="kids_repeat_section_title">التكرار (على مستوى الآية أو السورة)</string>
+  <string name="kids_repeat_ayah_label">تكرار الآية</string>
+  <string name="kids_repeat_surah_label">تكرار السورة</string>
+  <string name="kids_repeat_times_format">%1$s×</string>
+  <string name="kids_repeat_progress_ayah">تكرار الآية %1$s من %2$s</string>
+  <string name="kids_repeat_progress_surah">تكرار السورة %1$s من %2$s</string>
+  <string name="kids_celebration_score_label">الدرجة</string>
+  <string name="kids_celebration_total_stars">مجموع النجوم: %1$s</string>
+  <string name="kids_celebration_surah_complete">أتممت السورة كاملة!</string>
+  <string name="kids_celebration_continue_btn">متابعة</string>
+  <string name="kids_celebration_repeat_ayah_btn">تكرار الآية</string>
+  <string name="memorization_preset_current_ayah">الآية الحالية</string>
+  <string name="memorization_preset_full_surah">السورة كاملة</string>
+  <string name="kids_difficulty_section_title">نسبة النجاح للانتقال للآية التالية</string>
+  <string name="kids_difficulty_70">٧٠٪ · مبتدئ</string>
+  <string name="kids_difficulty_80">٨٠٪ · متوسط</string>
+  <string name="kids_difficulty_90_proficient">٩٠٪ · متقن</string>
+  <string name="kids_repeat_from_mistake_title">إعادة من قبل أول خطأ (الشيخ فقط · 0.75×)</string>
+  <string name="kids_repeat_from_mistake_subtitle">يعيد صوت الشيخ فقط بسرعة 0.75× بدءاً من الكلمة السابقة لأول خطأ</string>
+  <string name="kids_surah_analysis_btn">تحليل أخطاء ومراجعة السورة</string>
+  <string name="kids_surah_analysis_title">تحليل السورة والمراجعة</string>
+  <string name="kids_surah_analysis_subtitle">الكلمات الصعبة والأخطاء في كل سورة للمراجعة المركّزة</string>
+  <string name="kids_analysis_avg_score">متوسط الدقة</string>
+  <string name="kids_analysis_total_mistakes">مجموع الأخطاء</string>
+  <string name="kids_analysis_practiced_ayat">الآيات المتدرَّب عليها</string>
+  <string name="kids_analysis_filter_all">الكل</string>
+  <string name="kids_analysis_filter_word">خطأ كلمة</string>
+  <string name="kids_analysis_filter_missing">نسيان</string>
+  <string name="kids_analysis_filter_tashkeel">تشكيل</string>
+  <string name="kids_analysis_you_said">قرأت: %1$s</string>
+  <string name="kids_analysis_mistakes_count">%1$s أخطاء</string>
+  <string name="kids_analysis_listen_slow">استماع ببطء 0.75×</string>
+  <string name="kids_analysis_practice_ayah">تدرّب على الآية</string>
+  <string name="kids_analysis_difficult_words_section">الكلمات الصعبة والأخطاء</string>
+  <string name="kids_analysis_ayah_breakdown">تفصيل كل آية</string>
+  <string name="kids_analysis_empty_title">لا توجد أخطاء مسجّلة بعد</string>
+  <string name="kids_analysis_empty_subtitle">تدرّب على تلاوة هذه السورة وستظهر هنا الكلمات الصعبة أو المنسية أو أخطاء التشكيل للمراجعة المركّزة.</string>
+  <string name="kids_analysis_clear_surah">مسح تحليل هذه السورة</string>
+  <string name="kids_celebration_review_mistakes_btn">مراجعة الكلمات الصعبة (%1$s)</string>
+  <string name="kids_celebration_repeat_surah_btn">إعادة السورة</string>
+  <string name="kids_celebration_next_surah_btn">السورة التالية</string>
+  <string name="kids_celebration_surah_badge_format">سورة %1$s · %2$s آيات</string>
+  <string name="kids_achievements_menu">الملف الشخصي والإنجازات</string>
+  <string name="kids_achievements_title">الملف الشخصي والإنجازات</string>
+  <string name="kids_achievements_subtitle">شارات إتقان السور الكاملة وإنجازات التلاوة</string>
+  <string name="kids_achievements_back_cd">رجوع</string>
+  <string name="kids_achievements_default_name">بطل القرآن الصغير</string>
+  <string name="kids_achievements_edit_name_cd">تعديل اسم القارئ</string>
+  <string name="kids_achievements_edit_name_title">اسم الملف الشخصي</string>
+  <string name="kids_achievements_edit_name_hint">أدخل اسم الطفل</string>
+  <string name="kids_achievements_save_btn">حفظ</string>
+  <string name="kids_achievements_cancel_btn">إلغاء</string>
+  <string name="kids_achievements_stat_badges">شارات السور</string>
+  <string name="kids_achievements_stat_stars">مجموع النجوم</string>
+  <string name="kids_achievements_stat_streak">أيام المثابرة</string>
+  <string name="kids_achievements_stat_accuracy">متوسط الدقة</string>
+  <string name="kids_achievements_rank_next">الرتبة التالية: %1$s (%2$s من %3$s سور)</string>
+  <string name="kids_achievements_rank_max">بلغت أعلى رتبة ما شاء الله!</string>
+  <string name="kids_achievements_tab_surah_badges">شارات السور</string>
+  <string name="kids_achievements_tab_milestones">الإنجازات</string>
+  <string name="kids_achievements_filter_all">الكل</string>
+  <string name="kids_achievements_filter_diamond">ألماس ٩٧٪+</string>
+  <string name="kids_achievements_filter_gold">ذهب ٩٠٪+</string>
+  <string name="kids_achievements_filter_silver">فضة ٨٠٪+</string>
+  <string name="kids_achievements_badge_accuracy_format">أعلى دقة %1$s%%</string>
+  <string name="kids_achievements_badge_completions_format">أُتمّت %1$s×</string>
+  <string name="kids_achievements_practice_surah_btn">تدرّب على السورة</string>
+  <string name="kids_achievements_upgrade_badge_btn">ترقية الشارة</string>
+  <string name="kids_achievements_empty_title">احصل على أول شارة سورة!</string>
+  <string name="kids_achievements_empty_subtitle">أتمّ تلاوة أي سورة كاملة بدقة ٨٠٪ فأكثر لفتح الشارة الفضية (٨٠٪+) أو الذهبية (٩٠٪+) أو الألماسية (٩٧٪+).</string>
+  <string name="kids_achievements_empty_filter_title">لا توجد شارات في هذا المستوى بعد</string>
+  <string name="kids_achievements_empty_filter_subtitle">واصل التلاوة بإتقان وتجويد لترقية شاراتك إلى مستويات أعلى.</string>
+  <string name="kids_achievements_quick_start_label">ابدأ بسورة قصيرة الآن</string>
+  <string name="kids_achievements_unlocked_label">مفتوحة</string>
+  <string name="kids_achievements_locked_label">قيد التقدم</string>
+  <string name="kids_achievements_open_btn">الملف الشخصي والإنجازات</string>
+  <string name="kids_celebration_badge_new_ribbon">شارة سورة جديدة!</string>
+  <string name="kids_celebration_badge_upgraded_ribbon">تمت ترقية الشارة!</string>
+  <string name="kids_celebration_badge_earned_ribbon">شارة إتقان السورة</string>
+  <string name="kids_celebration_view_achievements_btn">عرض كل الإنجازات</string>
+  <string name="kids_achievements_tab_journey">الرحلة</string>
+  <string name="kids_journey_scope_juz_amma">جزء عمّ</string>
+  <string name="kids_journey_scope_juz_29">جزء تبارك</string>
+  <string name="kids_journey_scope_full_quran">القرآن كاملاً (٣٠ جزءاً)</string>
+  <string name="kids_journey_back_to_30_juz">كل الأجزاء (٣٠)</string>
+  <string name="kids_journey_surahs_progress">%1$s من %2$s سورة</string>
+  <string name="kids_journey_juz_progress">%1$s من %2$s جزء</string>
+  <string name="kids_journey_gates_unlocked">%1$s من %2$s بوابات</string>
+  <string name="kids_journey_continue_btn">واصل الرحلة</string>
+  <string name="kids_journey_next_step_pill">المحطة التالية</string>
+  <string name="kids_journey_in_progress_pill">جاري الحفظ</string>
+  <string name="kids_journey_ayat_progress">%1$s من %2$s آية</string>
+  <string name="kids_journey_juz_label">الجزء %1$s</string>
+  <string name="kids_journey_juz_surahs_count">%1$s من %2$s سورة</string>
+  <string name="kids_journey_open_juz_hint">استكشف</string>
+  <string name="kids_journey_gate_unlocked">تم فتح البوابة!</string>
+  <string name="kids_journey_gate_locked">بوابة إنجاز</string>
+
+  <!-- Full Kids Mode & Interactive Progress Islands -->
+  <string name="kids_mode_menu_title">وضع الأطفال</string>
+  <string name="kids_mode_portal_title">وضع الأطفال</string>
+  <string name="kids_mode_portal_subtitle">جزر التقدم والنجوم والشارات ودروس المعلم التفاعلية</string>
+  <string name="kids_mode_portal_enter_btn">دخول عالم الأطفال</string>
+  <string name="kids_mode_topbar_badge">وضع الأطفال</string>
+  <string name="kids_mode_switch_normal_short">العادي</string>
+  <string name="kids_mode_switch_normal_btn">العودة إلى الوضع العادي</string>
+  <string name="kids_mode_switch_normal_subtitle">الرجوع إلى قارئ المصحف العادي</string>
+  <string name="kids_mode_tab_islands">الجزر</string>
+  <string name="kids_mode_tab_rewards">الجوائز</string>
+  <string name="kids_mode_tab_hub">مساحتي</string>
+  <string name="kids_mode_islands_title">جزر التقدم</string>
+  <string name="kids_mode_islands_subtitle">اضغط على أي جزيرة لتبحر نحو درس السورة</string>
+  <string name="kids_mode_sail_next_btn">أبحر للتالي</string>
+  <string name="kids_mode_island_start_listen">استمع وردّد</string>
+  <string name="kids_mode_island_start_recite">سمّع الآن</string>
+  <string name="kids_mode_island_review_words">مراجعة %1$s كلمات صعبة</string>
+  <string name="kids_mode_island_completed_pill">جزيرة متقنة</string>
+  <string name="kids_mode_island_ready_pill">جاهزة للاستكشاف</string>
+  <string name="kids_mode_return_banner_stars">أحسنت في سورة %1$s! +%2$s نجوم</string>
+  <string name="kids_mode_return_banner_completed">رائع! أتممت جزيرة سورة %1$s!</string>
+  <string name="kids_mode_return_banner_welcome">عدت إلى جزيرة سورة %1$s — اختر محطتك التالية!</string>
+  <string name="kids_mode_return_next_island_btn">الجزيرة التالية</string>
+  <string name="kids_mode_back_to_islands_btn">العودة إلى جزر التقدم</string>
+  <string name="kids_mode_toolbar_subtitle">وضع الأطفال · العودة للجزر</string>
+  <string name="kids_mode_hub_settings_title">إعدادات الدرس</string>
+  <string name="kids_mode_hub_revision_title">المراجعة والكلمات الصعبة</string>
+  <string name="kids_mode_hub_revision_empty">لا توجد كلمات صعبة بعد — تلاوة رائعة!</string>
+  <string name="kids_mode_hub_revision_summary">%1$s سور بها كلمات تحتاج لمراجعة</string>
+  <string name="kids_mode_hub_open_analysis">فتح تحليل المراجعة</string>
+</resources>
