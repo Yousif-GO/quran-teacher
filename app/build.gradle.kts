@@ -35,8 +35,8 @@ android {
 
   defaultConfig {
     applicationId = "io.github.quran.teacher"
-    versionCode = 1
-    versionName = "1.0.0"
+    versionCode = 2
+    versionName = "1.1.0"
     testInstrumentationRunner = "com.quran.labs.androidquran.core.QuranTestRunner"
     buildConfigField("String", "FLAVOR", "\"madani\"")
   }

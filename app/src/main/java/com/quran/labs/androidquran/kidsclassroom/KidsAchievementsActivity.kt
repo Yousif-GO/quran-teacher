@@ -6,8 +6,8 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.isSystemInDarkTheme
 import com.quran.data.core.QuranInfo
+import com.quran.labs.androidquran.QuranDataActivity
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.common.ui.core.QuranTheme
 import com.quran.labs.androidquran.pages.data.madani.MadaniDataSource
@@ -30,10 +30,13 @@ class KidsAchievementsActivity : AppCompatActivity() {
     val isNightMode = QuranSettings.getInstance(this).isNightMode
 
     setContent {
-      QuranTheme(useDarkTheme = isSystemInDarkTheme() || isNightMode) {
+      QuranTheme(useDarkTheme = isNightMode) {
         KidsModeRootScreen(
           initialTab = KidsModeTab.REWARDS,
           onExitToNormalMode = { finish() },
+          onDownloadTajweedPages = {
+            startActivity(QuranDataActivity.downloadTajweedPagesIntent(this, returnToKidsMode = true))
+          },
           onLaunchSurahLesson = { surah, ayah, launchMode ->
             launchSurahInKidsMode(surah, ayah, launchMode)
           }
@@ -56,6 +59,7 @@ class KidsAchievementsActivity : AppCompatActivity() {
       putExtra("page", page)
       putExtra(PagerActivity.EXTRA_HIGHLIGHT_SURA, safeSurah)
       putExtra(PagerActivity.EXTRA_HIGHLIGHT_AYAH, safeAyah)
+      putExtra(PagerActivity.EXTRA_JUMP_TO_TRANSLATION, false)
       putExtra(PagerActivity.EXTRA_KIDS_SESSION_MODE, true)
       putExtra(PagerActivity.EXTRA_START_KIDS_MODE_SURAH, safeSurah)
       putExtra(PagerActivity.EXTRA_START_KIDS_MODE_AYAH, safeAyah)

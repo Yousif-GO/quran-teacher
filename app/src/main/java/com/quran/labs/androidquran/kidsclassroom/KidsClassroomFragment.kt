@@ -10,7 +10,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -53,7 +52,7 @@ class KidsClassroomFragment : Fragment() {
     return ComposeView(context).apply {
       setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
       setContent {
-        val isDark = isSystemInDarkTheme()
+        val isDark = remember(context) { QuranSettings.getInstance(context).isNightMode }
         MaterialTheme(
           colorScheme = if (isDark) darkColorScheme() else lightColorScheme()
         ) {
@@ -222,6 +221,7 @@ class KidsClassroomFragment : Fragment() {
       putExtra("page", page)
       putExtra(PagerActivity.EXTRA_HIGHLIGHT_SURA, targetAyah.sura)
       putExtra(PagerActivity.EXTRA_HIGHLIGHT_AYAH, targetAyah.ayah)
+      putExtra(PagerActivity.EXTRA_JUMP_TO_TRANSLATION, false)
       putExtra(PagerActivity.EXTRA_START_CHILDREN_LEARNING_MODE, true)
     }
     startActivity(intent)

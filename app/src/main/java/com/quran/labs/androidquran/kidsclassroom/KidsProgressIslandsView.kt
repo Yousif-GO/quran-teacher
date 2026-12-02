@@ -24,7 +24,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -90,6 +89,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.flashcards.MemoryFlashcardManager
+import com.quran.labs.androidquran.util.QuranSettings
+import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.cos
@@ -126,7 +127,8 @@ internal fun KidsProgressIslandsView(
   onOpenSurahAnalysis: (surah: Int) -> Unit,
   modifier: Modifier = Modifier
 ) {
-  val isDark = isSystemInDarkTheme()
+  val context = LocalContext.current
+  val isDark = remember(context) { QuranSettings.getInstance(context).isNightMode }
   val haptics = LocalHapticFeedback.current
   val listState = rememberLazyListState()
   val coroutineScope = rememberCoroutineScope()

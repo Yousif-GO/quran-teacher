@@ -21,6 +21,8 @@ import com.quran.data.model.Page
 import com.quran.data.model.QuranDataStatus
 import com.quran.data.model.SuraAyah
 import com.quran.labs.androidquran.data.Constants
+import com.quran.labs.androidquran.kidsclassroom.KidsModeActivity
+import com.quran.labs.androidquran.kidsclassroom.KidsModeTab
 import com.quran.labs.androidquran.presenter.data.QuranDataPresenter
 import com.quran.labs.androidquran.service.QuranDownloadService
 import com.quran.labs.androidquran.service.util.DefaultDownloadReceiver
@@ -100,6 +102,13 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
     quranSettings = QuranSettings.getInstance(this)
     if (quranSettings.isFreshInstall) {
       AnnouncementActivity.markSeen(quranSettings)
+    }
+    if (intent?.getBooleanExtra(EXTRA_AUTO_START_DOWNLOAD, false) == true) {
+      val requestedType = intent.getStringExtra(EXTRA_FORCE_PAGE_TYPE)
+      if (!requestedType.isNullOrBlank()) {
+        quranSettings.pageType = requestedType
+      }
+      quranSettings.setShouldFetchPages(true)
     }
     quranSettings.upgradePreferences(preferencesUpgrade)
   }
@@ -269,6 +278,22 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
           .cancelUniqueWork(WorkerConstants.CLEANUP_PREFIX + pageType)
     }
     quranSettings.removeShouldFetchPages()
+    // Ensure ayahinfo database is also downloaded right after pages finish so Kids Mode & Normal Mode are 100% offline
+    if (!quranFileUtils.haveAyaPositionFile()) {
+      val ayahInfoIntent = ServiceIntentHelper.getDownloadIntent(
+        this,
+        quranFileUtils.ayaPositionFileUrl,
+        quranFileUtils.quranAyahDatabaseDirectory.absolutePath,
+        getString(R.string.app_name),
+        PAGES_DOWNLOAD_KEY + "_ayahinfo",
+        QuranDownloadService.DOWNLOAD_TYPE_ARABIC_SEARCH_DB
+      )
+      try {
+        startService(ayahInfoIntent)
+      } catch (ise: IllegalStateException) {
+        Timber.w(ise, "Could not prefetch ayahinfo database after page download")
+      }
+    }
     runListView()
   }
 
@@ -328,11 +353,9 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
               .getErrorResourceFromErrorCode(lastError, false)
           showFatalErrorDialog(errorId)
         }
-        quranSettings.shouldFetchPages() -> {
+        quranSettings.shouldFetchPages() ||
+          intent?.getBooleanExtra(EXTRA_AUTO_START_DOWNLOAD, false) == true -> {
           downloadQuranImages(false)
-        }
-        quranSettings.pageType == "tajweed" -> {
-          runListView()
         }
         else -> {
           promptForDownload()
@@ -534,6 +557,11 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
 
   private fun targetIntent(): Intent {
     val sourceIntent = intent
+    if (sourceIntent?.getBooleanExtra(EXTRA_RETURN_TO_KIDS_MODE, false) == true) {
+      return KidsModeActivity.createIntent(this, KidsModeTab.PRACTICE_HUB).apply {
+        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+      }
+    }
     return when (sourceIntent?.action) {
       ShortcutsActivity.ACTION_JUMP_TO_LATEST -> {
         Intent(this, QuranActivity::class.java).apply {
@@ -561,7 +589,22 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
   companion object {
     const val ACTION_OPEN_PAGE = "com.quran.labs.androidquran.open_page"
     const val PAGES_DOWNLOAD_KEY = "PAGES_DOWNLOAD_KEY"
+    const val EXTRA_AUTO_START_DOWNLOAD = "extra_auto_start_download"
+    const val EXTRA_FORCE_PAGE_TYPE = "extra_force_page_type"
+    const val EXTRA_RETURN_TO_KIDS_MODE = "extra_return_to_kids_mode"
     private const val REQUEST_POST_NOTIFICATION_PERMISSIONS = 1
+
+    fun downloadTajweedPagesIntent(
+      context: Context,
+      returnToKidsMode: Boolean = true
+    ): Intent {
+      return Intent(context, QuranDataActivity::class.java).apply {
+        putExtra(EXTRA_AUTO_START_DOWNLOAD, true)
+        putExtra(EXTRA_FORCE_PAGE_TYPE, "tajweed")
+        putExtra(EXTRA_RETURN_TO_KIDS_MODE, returnToKidsMode)
+        addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+      }
+    }
 
     fun openPageIntent(
       context: Context,

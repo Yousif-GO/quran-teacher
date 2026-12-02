@@ -27,7 +27,7 @@ object PageThemePreferences {
           putBoolean(Constants.PREF_USE_OLD_BACKGROUND, true)
         }
       } else {
-        putString(Constants.PREF_PAGE_APPEARANCE, PageThemeConstants.PAGE_APPEARANCE_AUTOMATIC)
+        putString(Constants.PREF_PAGE_APPEARANCE, PageThemeConstants.PAGE_APPEARANCE_LIGHT)
       }
     }
   }

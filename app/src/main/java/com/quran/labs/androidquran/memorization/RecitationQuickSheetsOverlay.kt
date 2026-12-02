@@ -4,7 +4,6 @@ import android.content.Context
 import android.widget.FrameLayout
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -105,7 +104,7 @@ class MemorizationControlsSheetOverlayView(
           }
         }
 
-        QuranTheme(useDarkTheme = isSystemInDarkTheme() || isNightPage) {
+        QuranTheme(useDarkTheme = isNightPage) {
           ModalBottomSheet(
             onDismissRequest = onDismissed,
             sheetState = sheetState,
@@ -439,7 +438,7 @@ class KidsClassroomOptionsOverlayView(
         val res = remember(context, isArabic) { MemorizationFormatting.localizedResources(context, isArabic) }
         val layoutDirection = if (isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr
 
-        QuranTheme(useDarkTheme = isSystemInDarkTheme() || isNightPage) {
+        QuranTheme(useDarkTheme = isNightPage) {
           ModalBottomSheet(
             onDismissRequest = onDismissed,
             sheetState = sheetState,

@@ -6,7 +6,6 @@ import android.content.res.Resources
 import android.widget.FrameLayout
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -156,7 +155,7 @@ class WordWindowSetupOverlayView(
       setContent {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val scope = rememberCoroutineScope()
-        QuranTheme(useDarkTheme = isSystemInDarkTheme() || isNightPage) {
+        QuranTheme(useDarkTheme = isNightPage) {
           ModalBottomSheet(
             onDismissRequest = onDismissed,
             sheetState = sheetState,
@@ -279,7 +278,7 @@ class MemorizationRepetitionOverlayView(
       setContent {
         val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val scope = rememberCoroutineScope()
-        QuranTheme(useDarkTheme = isSystemInDarkTheme() || isNightPage) {
+        QuranTheme(useDarkTheme = isNightPage) {
           ModalBottomSheet(
             onDismissRequest = onDismissed,
             sheetState = sheetState,

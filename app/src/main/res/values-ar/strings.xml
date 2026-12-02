@@ -721,6 +721,10 @@
   <string name="kids_mode_back_to_islands_btn">العودة إلى جزر التقدم</string>
   <string name="kids_mode_toolbar_subtitle">وضع الأطفال · العودة للجزر</string>
   <string name="kids_mode_hub_settings_title">إعدادات الدرس</string>
+  <string name="kids_mode_hub_tajweed_offline_title">صفحات مصحف التجويد دون إنترنت</string>
+  <string name="kids_mode_hub_tajweed_offline_ready">✅ جميع صفحات مصحف التجويد (%1$s / %2$s) محفوظة وجاهزة للعمل دون إنترنت.</string>
+  <string name="kids_mode_hub_tajweed_offline_status">الصفحات المحفوظة: %1$s / %2$s صفحة تجويد. حمّل جميع الصفحات لتعمل صفحة التجويد الكاملة دون إنترنت.</string>
+  <string name="kids_mode_hub_tajweed_download_btn">تحميل جميع صفحات مصحف التجويد (٦٠٤)</string>
   <string name="kids_mode_hub_revision_title">المراجعة والكلمات الصعبة</string>
   <string name="kids_mode_hub_revision_empty">لا توجد كلمات صعبة بعد — تلاوة رائعة!</string>
   <string name="kids_mode_hub_revision_summary">%1$s سور بها كلمات تحتاج لمراجعة</string>

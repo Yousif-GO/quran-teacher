@@ -15,7 +15,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -83,7 +82,11 @@ import com.quran.data.model.SuraAyah
 import com.quran.labs.androidquran.R
 import com.quran.labs.androidquran.flashcards.MemoryFlashcardManager
 import com.quran.labs.androidquran.memorization.MemorizationFormatting
+import com.quran.labs.androidquran.util.QuranSettings
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
 private val KidsDockEaseOut = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
 
@@ -113,13 +116,14 @@ fun KidsModeRootScreen(
   requestedTabOverride: KidsModeTab? = null,
   onTabOverrideConsumed: () -> Unit = {},
   onExitToNormalMode: () -> Unit,
+  onDownloadTajweedPages: () -> Unit = {},
   onLaunchSurahLesson: (surah: Int, ayah: Int, launchMode: KidsLessonLaunchMode) -> Unit,
   modifier: Modifier = Modifier
 ) {
   val context = LocalContext.current
   val config = LocalConfiguration.current
   val haptics = LocalHapticFeedback.current
-  val isDark = isSystemInDarkTheme()
+  val isDark = remember(context) { QuranSettings.getInstance(context).isNightMode }
   val isArabic = remember(context, config) { MemoryFlashcardManager.isAppInArabicMode(context) }
   val res = remember(context, isArabic) { MemorizationFormatting.localizedResources(context, isArabic) }
   val layoutDirection = if (isArabic) LayoutDirection.Rtl else LayoutDirection.Ltr
@@ -257,6 +261,7 @@ fun KidsModeRootScreen(
                     KidsClassroomManager.setRepeatFromFirstMistakeOnly(context, enabled)
                   },
                   onOpenSurahAnalysis = { surah -> analysisSheetSurah = surah },
+                  onDownloadTajweedPages = onDownloadTajweedPages,
                   onSwitchToNormalMode = onExitToNormalMode
                 )
               }
@@ -729,8 +734,17 @@ private fun KidsPracticeHubTab(
   onToggleAutoNext: (Boolean) -> Unit,
   onToggleRepeatFromMistake: (Boolean) -> Unit,
   onOpenSurahAnalysis: (Int) -> Unit,
+  onDownloadTajweedPages: () -> Unit,
   onSwitchToNormalMode: () -> Unit
 ) {
+  val context = LocalContext.current
+  var cachedTajweedPagesCount by remember { mutableStateOf(0) }
+  LaunchedEffect(Unit) {
+    cachedTajweedPagesCount = withContext(Dispatchers.IO) {
+      val dir = File(context.applicationContext.filesDir, "quran_android/tajweed/width_1280")
+      dir.listFiles { f -> f.isFile && f.name.endsWith(".png") }?.size ?: 0
+    }
+  }
   val surahsWithTrickyWords = remember(analysisSummaries) {
     analysisSummaries.values
       .filter { it.uniqueDifficultWordCount > 0 }
@@ -765,6 +779,57 @@ private fun KidsPracticeHubTab(
           res = res,
           onEditNameClick = onEditNameClick
         )
+      }
+
+      // Offline Tajweed Mushaf Pages Card (604 pages for offline Kids & Normal Mode)
+      item(key = "hub_offline_tajweed_pages") {
+        val allPagesReady = cachedTajweedPagesCount >= 604
+        val countFormatted = MemoryFlashcardManager.formatNumber(cachedTajweedPagesCount.coerceAtMost(604), isArabic)
+        val totalFormatted = MemoryFlashcardManager.formatNumber(604, isArabic)
+        Surface(
+          shape = RoundedCornerShape(22.dp),
+          color = if (isDark) Color(0xFF0F2D3D) else Color.White,
+          border = BorderStroke(1.dp, Color(0xFF0D9488).copy(alpha = 0.28f)),
+          shadowElevation = 2.dp,
+          modifier = Modifier
+            .fillMaxWidth()
+            .testTag("kids_hub_offline_tajweed_card")
+        ) {
+          Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+          ) {
+            Text(
+              text = "📖 ${res.getString(R.string.kids_mode_hub_tajweed_offline_title)}",
+              style = MaterialTheme.typography.titleMedium,
+              fontWeight = FontWeight.ExtraBold
+            )
+            Text(
+              text = if (allPagesReady) {
+                res.getString(R.string.kids_mode_hub_tajweed_offline_ready, countFormatted, totalFormatted)
+              } else {
+                res.getString(R.string.kids_mode_hub_tajweed_offline_status, countFormatted, totalFormatted)
+              },
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (!allPagesReady) {
+              OutlinedButton(
+                onClick = onDownloadTajweedPages,
+                shape = RoundedCornerShape(14.dp),
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .defaultMinSize(minHeight = 48.dp)
+                  .testTag("kids_hub_download_tajweed_btn")
+              ) {
+                Text(
+                  text = "⬇️ ${res.getString(R.string.kids_mode_hub_tajweed_download_btn)}",
+                  fontWeight = FontWeight.Bold
+                )
+              }
+            }
+          }
+        }
       }
 
       // Revision & Tricky Words Card

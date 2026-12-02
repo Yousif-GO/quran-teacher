@@ -144,13 +144,23 @@ class ReaderThemeTest {
     assertThat(settings.isNightMode).isFalse()
   }
 
-  @Test fun `fresh installs get a Light page that follows the app theme`() {
+  @Test fun `fresh installs default to Light background and Tajweed Mushaf`() {
+    setSystemNight(true)
     val settings = QuranSettings.getInstance(context)
-    settings.currentTheme()
+    assertThat(settings.currentTheme()).isEqualTo(Constants.THEME_LIGHT)
     settings.upgradePreferences(noFlavorUpgrade)
-    assertThat(settings.pageAppearance).isEqualTo(PageThemeConstants.PAGE_APPEARANCE_AUTOMATIC)
+    assertThat(settings.pageAppearance).isEqualTo(PageThemeConstants.PAGE_APPEARANCE_LIGHT)
     assertThat(settings.pageTheme).isEqualTo(PageThemeConstants.PAGE_THEME_LIGHT)
+    assertThat(settings.isNightMode).isFalse()
+    assertThat(settings.isLightPage).isTrue()
     assertThat(preferences.contains(Constants.PREF_USE_OLD_BACKGROUND)).isFalse()
+
+    // Verify default Mushaf fallback page type is Tajweed and Kids Mode download intent targets Tajweed
+    assertThat(com.quran.data.page.provider.QuranDataModule.provideFallbackPageType()).isEqualTo("tajweed")
+    val downloadIntent = com.quran.labs.androidquran.QuranDataActivity.downloadTajweedPagesIntent(context)
+    assertThat(downloadIntent.getBooleanExtra(com.quran.labs.androidquran.QuranDataActivity.EXTRA_AUTO_START_DOWNLOAD, false)).isTrue()
+    assertThat(downloadIntent.getStringExtra(com.quran.labs.androidquran.QuranDataActivity.EXTRA_FORCE_PAGE_TYPE)).isEqualTo("tajweed")
+    assertThat(downloadIntent.getBooleanExtra(com.quran.labs.androidquran.QuranDataActivity.EXTRA_RETURN_TO_KIDS_MODE, false)).isTrue()
   }
 
   @Test fun `upgradePreferences migrates existing installs`() {

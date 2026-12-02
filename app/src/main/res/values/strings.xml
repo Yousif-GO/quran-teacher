@@ -846,6 +846,10 @@
   <string name="kids_mode_back_to_islands_btn">Back to Progress Islands</string>
   <string name="kids_mode_toolbar_subtitle">Kids Mode · Back to Islands</string>
   <string name="kids_mode_hub_settings_title">Lesson Settings</string>
+  <string name="kids_mode_hub_tajweed_offline_title">Offline Tajweed Mushaf Pages</string>
+  <string name="kids_mode_hub_tajweed_offline_ready">✅ All %1$s / %2$s Tajweed Mushaf pages downloaded for offline use.</string>
+  <string name="kids_mode_hub_tajweed_offline_status">%1$s / %2$s Tajweed pages downloaded locally. Download all pages so Kids Mode and Normal Mode work 100%% offline.</string>
+  <string name="kids_mode_hub_tajweed_download_btn">Download All 604 Tajweed Pages</string>
   <string name="kids_mode_hub_revision_title">Revision &amp; Tricky Words</string>
   <string name="kids_mode_hub_revision_empty">No tricky words yet — great recitation!</string>
   <string name="kids_mode_hub_revision_summary">%1$s Surahs with words to polish</string>

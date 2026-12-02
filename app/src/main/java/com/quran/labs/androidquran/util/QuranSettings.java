@@ -284,13 +284,7 @@ public class QuranSettings implements PageThemeSettings {
   public String currentTheme() {
     final String theme = prefs.getString(Constants.PREF_APP_THEME, null);
     if (theme == null) {
-      final int version = getVersion();
-      final String defaultTheme;
-      if (version == 0) {
-        defaultTheme = Constants.THEME_DEFAULT;
-      } else {
-        defaultTheme = Constants.THEME_DARK;
-      }
+      final String defaultTheme = Constants.THEME_LIGHT;
       prefs.edit().putString(Constants.PREF_APP_THEME, defaultTheme).apply();
       return defaultTheme;
     }
