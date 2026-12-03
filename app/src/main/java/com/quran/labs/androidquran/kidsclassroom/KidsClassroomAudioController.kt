@@ -703,13 +703,26 @@ class KidsClassroomAudioController(
           val waveformHistory = FloatArray(VadWaveformMath.DEFAULT_BAR_COUNT)
           var lastVoiceTimestampMs = 0L
           var lastTelemetryEmitMs = 0L
+          var consecutiveNonBlockingReads = 0
 
           try {
             while (isActive) {
+              val readStartNs = System.nanoTime()
               val readCount = recorder.read(readBuf, 0, chunkSamples)
               if (readCount <= 0) {
+                consecutiveNonBlockingReads = 0
                 delay(5L)
                 continue
+              }
+              val readElapsedNs = System.nanoTime() - readStartNs
+              if (readElapsedNs < 500_000L) {
+                consecutiveNonBlockingReads++
+                // Guard against non-blocking mock/Robolectric or buggy HAL reads filling the 60s buffer in milliseconds
+                if (consecutiveNonBlockingReads >= 10) {
+                  delay(chunkMs)
+                }
+              } else {
+                consecutiveNonBlockingReads = 0
               }
 
               var sumSq = 0.0

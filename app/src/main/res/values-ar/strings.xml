@@ -729,4 +729,47 @@
   <string name="kids_mode_hub_revision_empty">لا توجد كلمات صعبة بعد — تلاوة رائعة!</string>
   <string name="kids_mode_hub_revision_summary">%1$s سور بها كلمات تحتاج لمراجعة</string>
   <string name="kids_mode_hub_open_analysis">فتح تحليل المراجعة</string>
+
+  <!-- Touch-Safe Recording (Send Now) -->
+  <string name="kids_send_now_btn">أرسل الآن</string>
+  <string name="kids_send_now_cd">إرسال التلاوة الآن للتصحيح</string>
+  <string name="kids_recording_touch_safe_hint">حماية من اللمس · اضغط أرسل الآن عند الانتهاء</string>
+
+  <!-- Multi-Kid Family Profiles -->
+  <string name="kids_profiles_title">ملفات الأطفال</string>
+  <string name="kids_profiles_subtitle">لكل طفل نجومه وشاراته وسجل تقدمه الخاص على نفس الجهاز</string>
+  <string name="kids_profiles_switch_hint">تبديل الطفل</string>
+  <string name="kids_profiles_active_badge">الحالي</string>
+  <string name="kids_profiles_add_btn">إضافة ملف طفل</string>
+  <string name="kids_profiles_manage_btn">تبديل أو إضافة طفل</string>
+  <string name="kids_profiles_edit_title">تعديل ملف الطفل</string>
+  <string name="kids_profiles_new_title">ملف طفل جديد</string>
+  <string name="kids_profiles_name_label">اسم الطفل</string>
+  <string name="kids_profiles_avatar_label">اختر رمز الطفل</string>
+  <string name="kids_profiles_color_label">اختر اللون</string>
+  <string name="kids_profiles_delete_btn">حذف</string>
+  <string name="kids_profiles_delete_confirm_title">حذف ملف %1$s؟</string>
+  <string name="kids_profiles_delete_confirm_body">سيتم حذف نجوم هذا الطفل وشارات السور وسجل المراجعة الخاص به من هذا الجهاز.</string>
+  <string name="kids_profiles_stats_format">⭐ %1$s · 🏅 %2$s</string>
+  <string name="kids_profiles_count_badge">%1$s أطفال</string>
+
+  <!-- First-Launch App Tutorial -->
+  <string name="tutorial_skip_btn">تخطي</string>
+  <string name="tutorial_next_btn">التالي</string>
+  <string name="tutorial_back_btn">السابق</string>
+  <string name="tutorial_start_kids_btn">ابدأ في وضع الأطفال</string>
+  <string name="tutorial_open_quran_btn">فتح المصحف العادي</string>
+  <string name="tutorial_done_btn">حسناً</string>
+  <string name="tutorial_replay_title">الشرح التعريفي للتطبيق</string>
+  <string name="tutorial_replay_subtitle">أعد عرض دليل الاستماع والترديد وزر أرسل الآن وملفات الأطفال</string>
+  <string name="tutorial_replay_btn">عرض الشرح التعريفي</string>
+  <string name="tutorial_step1_title">أهلاً بك في معلم القرآن</string>
+  <string name="tutorial_step1_body">مصحف التجويد الملون بالصفحة الكاملة مع معلم ذكي يعمل على جهازك بدون إنترنت وبخصوصية ١٠٠٪ ومجاناً بدون إعلانات.</string>
+  <string name="tutorial_step2_title">استمع وردّد والآية واضحة أمامك</string>
+  <string name="tutorial_step2_body">استمع للشيخ الحصري أو المنشاوي وتابع الآية التي تحفظها وتتلوها وهي ظاهرة وواضحة ومميزة على صفحة التجويد.</string>
+  <string name="tutorial_step3_title">تسجيل آمن من اللمس وزر أرسل الآن</string>
+  <string name="tutorial_step3_body">يمكن للطفل مسك الهاتف بحرية دون أن تتوقف التلاوة باللمس الخاطئ للشاشة. وعند الانتهاء اضغط على زر «أرسل الآن»!</string>
+  <string name="tutorial_step4_title">ملفات مستقلة لكل طفل</string>
+  <string name="tutorial_step4_body">إذا كان أكثر من طفل يستخدم نفس الهاتف أو التابلت، أنشئ ملفاً لكل طفل ليحتفظ بنجومه وشاراته وتقدمه الخاص.</string>
+  <string name="tutorial_step4_name_hint">اسم الطفل (اختياري)</string>
 </resources>

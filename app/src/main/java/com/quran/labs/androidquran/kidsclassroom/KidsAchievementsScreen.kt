@@ -388,7 +388,7 @@ fun KidsAchievementsScreen(
         res = res,
         onDismiss = { showEditNameDialog = false },
         onSave = { newName ->
-          RewardsDataStore.setLearnerName(context, newName)
+          KidsProfileStore.syncActiveProfileName(context, newName)
           showEditNameDialog = false
         }
       )

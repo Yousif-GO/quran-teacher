@@ -99,6 +99,96 @@ object KidsClassroomManager {
   @Volatile
   var onRequestMicPermission: (() -> Unit)? = null
 
+  private fun profilePrefs(context: Context, profileId: String = KidsProfileStore.activeProfileId()) =
+    context.applicationContext.getSharedPreferences(
+      KidsProfileStore.prefsNameForProfile(PREFS_NAME, profileId),
+      Context.MODE_PRIVATE
+    )
+
+  /**
+   * Reloads per-child classroom preferences (Qari, difficulty, repeat targets, last Surah/Ayah)
+   * when switching between multiple child profiles on the same device.
+   */
+  fun onActiveProfileSwitched(context: Context) {
+    val appCtx = context.applicationContext
+    autoNextJob?.cancel()
+    earlyCompleteJob?.cancel()
+    audioController?.stopPlaybackAndMicGate()
+    ayahTurnScores.clear()
+    surahAyahScores.clear()
+    activeRetryTailTurn = null
+    pendingPostCelebrationAction = PostCelebrationAction.None
+
+    val prefs = profilePrefs(appCtx)
+    val selectedTeacherQari = KidsTeacherQari.fromIdOrDefault(prefs.getString(KEY_TEACHER_QARI_ID, null))
+    MinshawiJuz30Repository.setActiveTeacherQari(appCtx, selectedTeacherQari)
+    val autoNext = prefs.getBoolean(KEY_AUTO_NEXT, true)
+    val useAudioClues = prefs.getBoolean(KEY_USE_AUDIO_CLUES_MODE, false)
+    val ayahRepeatTarget = prefs.getInt(KEY_AYAH_REPEAT_TARGET, 1).coerceIn(1, MAX_AYAH_REPEAT_TARGET)
+    val surahRepeatTarget = prefs.getInt(KEY_SURAH_REPEAT_TARGET, 1).coerceIn(1, MAX_SURAH_REPEAT_TARGET)
+    val difficultyLevel = KidsDifficultyLevel.fromNameOrDefault(prefs.getString(KEY_DIFFICULTY_LEVEL, null))
+    val repeatFromMistakeOnly = prefs.getBoolean(KEY_REPEAT_FROM_MISTAKE_ONLY, false)
+    val savedSurah = prefs.getInt(KEY_LAST_SURAH, 78).coerceIn(1, 114)
+    val savedAyah = prefs.getInt(KEY_LAST_AYAH, 1).coerceAtLeast(1)
+    val verseSpec = MinshawiJuz30Repository.getVerse(appCtx, savedSurah, savedAyah)
+      ?: MinshawiJuz30Repository.getVerse(appCtx, 78, 1)
+    val firstTurn = verseSpec?.turns?.firstOrNull()
+
+    updateState { prev ->
+      prev.copy(
+        stage = if (prev.stage == ClassroomStage.DOWNLOADING_MODELS) prev.stage else ClassroomStage.IDLE,
+        isAutoTransitionPending = false,
+        isRetryAttempt = false,
+        currentAyah = verseSpec?.suraAyah ?: SuraAyah(savedSurah, savedAyah),
+        surahNameAr = verseSpec?.surahNameAr ?: MinshawiJuz30Repository.getSurahNameAr(savedSurah),
+        currentTurnIndex = 0,
+        totalTurns = verseSpec?.totalTurns ?: 1,
+        currentTurn = firstTurn,
+        ayahWords = verseSpec?.allUthmaniWords ?: emptyList(),
+        revealedCount = 0,
+        autoNextEnabled = autoNext,
+        ayahRepeatTarget = ayahRepeatTarget,
+        ayahRepeatCompleted = 0,
+        surahRepeatTarget = surahRepeatTarget,
+        surahRepeatCompleted = 0,
+        difficultyLevel = difficultyLevel,
+        repeatFromFirstMistakeOnly = repeatFromMistakeOnly,
+        useAudioCluesMode = useAudioClues,
+        selectedTeacherQari = selectedTeacherQari,
+        activePlaybackWordPosition = -1,
+        activeMistakeTailStartWordIndex = 0,
+        pendingCelebration = null,
+        lastEvaluation = null,
+        wordGradesByMushafPos = buildInitialTurnWordGrades(firstTurn),
+        statusMessageOverride = null
+      )
+    }
+  }
+
+  fun clearProfileData(context: Context, profileId: String) {
+    profilePrefs(context, profileId).edit().clear().commit()
+  }
+
+  /**
+   * Returns `true` when Kids Mode is actively recording the child's recitation so accidental
+   * screen touches, long-presses, or page swipes while holding the phone cannot stop recording.
+   */
+  @JvmStatic
+  fun isTouchSafeRecordingActive(): Boolean {
+    val st = _uiState.value
+    return st.isEnabled && st.stage == ClassroomStage.CHILD_RECITING
+  }
+
+  private fun ensureActiveAyahVisibleInListenMode(appCtx: Context, suraAyah: SuraAyah, totalWords: Int) {
+    if (QuranMemorizationManager.isHiddenModeEnabled() && totalWords > 0) {
+      QuranMemorizationManager.revealWordRangeForAyah(
+        suraAyah = suraAyah,
+        wordPositions = (1..totalWords).toList(),
+        context = appCtx
+      )
+    }
+  }
+
   internal fun pickRandomCelebrationTheme(): KidsCelebrationTheme {
     val themes = KidsCelebrationTheme.entries
     if (themes.size <= 1) return themes.first()
@@ -112,8 +202,7 @@ object KidsClassroomManager {
 
   fun setAyahRepeatTarget(context: Context, count: Int) {
     val clamped = count.coerceIn(1, MAX_AYAH_REPEAT_TARGET)
-    context.applicationContext
-      .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    profilePrefs(context)
       .edit()
       .putInt(KEY_AYAH_REPEAT_TARGET, clamped)
       .apply()
@@ -127,8 +216,7 @@ object KidsClassroomManager {
 
   fun setSurahRepeatTarget(context: Context, count: Int) {
     val clamped = count.coerceIn(1, MAX_SURAH_REPEAT_TARGET)
-    context.applicationContext
-      .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    profilePrefs(context)
       .edit()
       .putInt(KEY_SURAH_REPEAT_TARGET, clamped)
       .apply()
@@ -141,8 +229,7 @@ object KidsClassroomManager {
   }
 
   fun setDifficultyLevel(context: Context, level: KidsDifficultyLevel) {
-    context.applicationContext
-      .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    profilePrefs(context)
       .edit()
       .putString(KEY_DIFFICULTY_LEVEL, level.name)
       .apply()
@@ -150,8 +237,7 @@ object KidsClassroomManager {
   }
 
   fun setRepeatFromFirstMistakeOnly(context: Context, enabled: Boolean) {
-    context.applicationContext
-      .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    profilePrefs(context)
       .edit()
       .putBoolean(KEY_REPEAT_FROM_MISTAKE_ONLY, enabled)
       .apply()
@@ -173,7 +259,7 @@ object KidsClassroomManager {
    */
   fun setSelectedTeacherQari(context: Context, qari: KidsTeacherQari) {
     val appCtx = context.applicationContext
-    appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    profilePrefs(appCtx)
       .edit()
       .putString(KEY_TEACHER_QARI_ID, qari.qariId)
       .apply()
@@ -352,7 +438,7 @@ object KidsClassroomManager {
 
   fun setUseAudioCluesMode(context: Context, enabled: Boolean) {
     val appCtx = context.applicationContext
-    appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    profilePrefs(appCtx)
       .edit()
       .putBoolean(KEY_USE_AUDIO_CLUES_MODE, enabled)
       .apply()
@@ -472,7 +558,8 @@ object KidsClassroomManager {
    */
   fun ensureKidsTabInitialized(context: Context) {
     val appCtx = context.applicationContext
-    val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    KidsProfileStore.initialize(appCtx)
+    val prefs = profilePrefs(appCtx)
     val selectedTeacherQari = KidsTeacherQari.fromIdOrDefault(prefs.getString(KEY_TEACHER_QARI_ID, null))
     MinshawiJuz30Repository.setActiveTeacherQari(appCtx, selectedTeacherQari)
 
@@ -573,7 +660,8 @@ object KidsClassroomManager {
     enableWordHiding: Boolean = false
   ): SuraAyah {
     val appCtx = context.applicationContext
-    val prefs = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    KidsProfileStore.initialize(appCtx)
+    val prefs = profilePrefs(appCtx)
     val selectedTeacherQari = KidsTeacherQari.fromIdOrDefault(prefs.getString(KEY_TEACHER_QARI_ID, null))
     MinshawiJuz30Repository.setActiveTeacherQari(appCtx, selectedTeacherQari)
 
@@ -745,13 +833,16 @@ object KidsClassroomManager {
     audioController?.stopPlaybackAndMicGate()
     activeRetryTailTurn = null
 
-    appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    profilePrefs(appCtx)
       .edit()
       .putString(KEY_PRACTICE_MODE, mode.name)
       .apply()
 
     val verse = MinshawiJuz30Repository.getVerse(appCtx, _uiState.value.currentAyah)
     val turn = verse?.turns?.firstOrNull()
+    if (mode == KidsPracticeMode.LISTEN_AND_REPEAT && verse != null) {
+      ensureActiveAyahVisibleInListenMode(appCtx, verse.suraAyah, verse.allUthmaniWords.size)
+    }
 
     updateState {
       it.copy(
@@ -786,6 +877,14 @@ object KidsClassroomManager {
     }
   }
 
+  /**
+   * Handles taps on the Mushaf page during Kids Mode.
+   *
+   * Touch-safe during active recording (`CHILD_RECITING`) and playback (`QARI_RECITING`,
+   * `KIDS_REPEATING`, `SCORING`): accidental touches while a child holds the phone are absorbed
+   * safely without stopping recording or triggering hidden-word toggles. To submit a recitation
+   * early, the child taps the dedicated **"Send Now"** button ([finishChildRecitationEarly]).
+   */
   @JvmStatic
   fun onMushafPageTapped(): Boolean {
     val state = _uiState.value
@@ -794,15 +893,10 @@ object KidsClassroomManager {
       revealHintWordInTasmee()
       return true
     }
-    if (state.stage != ClassroomStage.CHILD_RECITING) {
-      return false
-    }
-    val controller = audioController ?: return false
-    if (!controller.canStopChildRecordingByPageTap()) {
-      return true
-    }
-    finishChildRecitationEarly()
-    return true
+    return state.stage == ClassroomStage.CHILD_RECITING ||
+      state.stage == ClassroomStage.QARI_RECITING ||
+      state.stage == ClassroomStage.KIDS_REPEATING ||
+      state.stage == ClassroomStage.SCORING
   }
 
   fun toggleClassroomMode(
@@ -837,7 +931,7 @@ object KidsClassroomManager {
         return candidate
       }
     }
-    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    val prefs = profilePrefs(context)
     val savedSurah = prefs.getInt(KEY_LAST_SURAH, 78)
     val savedAyah = prefs.getInt(KEY_LAST_AYAH, 1)
     val saved = SuraAyah(savedSurah, savedAyah)
@@ -870,13 +964,13 @@ object KidsClassroomManager {
             state.copy(
               stage = if (readyForUse && state.stage == ClassroomStage.DOWNLOADING_MODELS) {
                 ClassroomStage.IDLE
-              } else if (!readyForUse) {
+              } else if (!readyForUse && (state.stage == ClassroomStage.IDLE || state.stage == ClassroomStage.DOWNLOADING_MODELS)) {
                 ClassroomStage.DOWNLOADING_MODELS
               } else {
                 state.stage
               },
               isFullQuranLoaded = MinshawiJuz30Repository.isFullDatasetLoaded(),
-              downloadProgress = progress
+              downloadProgress = progress.copy(isReady = readyForUse)
             )
           }
         }
@@ -926,7 +1020,7 @@ object KidsClassroomManager {
     val verseSpec = MinshawiJuz30Repository.getVerse(appCtx, suraAyah)
     if (verseSpec == null) {
       // Surah 1..77 requested before minshawi_teacher_full.json finished downloading
-      appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+      profilePrefs(appCtx).edit()
         .putInt(KEY_LAST_SURAH, suraAyah.sura)
         .putInt(KEY_LAST_AYAH, suraAyah.ayah)
         .apply()
@@ -963,13 +1057,16 @@ object KidsClassroomManager {
     activeRetryTailTurn = null
     pendingPostCelebrationAction = PostCelebrationAction.None
 
-    appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+    profilePrefs(appCtx).edit()
       .putInt(KEY_LAST_SURAH, verseSpec.surah)
       .putInt(KEY_LAST_AYAH, verseSpec.ayah)
       .apply()
 
     val assetsReady = KidsAsrAssetDownloader.areCoreEngineAssetsReady(appCtx)
     val targetMode = autoStartMode ?: _uiState.value.practiceMode
+    if (targetMode == KidsPracticeMode.LISTEN_AND_REPEAT) {
+      ensureActiveAyahVisibleInListenMode(appCtx, verseSpec.suraAyah, verseSpec.allUthmaniWords.size)
+    }
     updateState { prev ->
       val nextAyahRepDone = when {
         preserveRepetitionProgress -> prev.ayahRepeatCompleted
@@ -1054,9 +1151,10 @@ object KidsClassroomManager {
       activeRetryTailTurn = null
     }
 
-    if (QuranMemorizationManager.isHiddenModeEnabled()) {
-      val turnPositions = (1..turn.uthmaniWords.size).map { turn.wordStartIdx + it }
-      QuranMemorizationManager.hideWordRangeForAyah(state.currentAyah, turnPositions)
+    // In Listen & Repeat mode, the Ayah the child is learning and reciting must remain clearly visible on the page
+    ensureActiveAyahVisibleInListenMode(appCtx, state.currentAyah, verse.allUthmaniWords.size)
+    if (state.isEnabled) {
+      onNavigateToAyahPage?.invoke(state.currentAyah)
     }
 
     updateState {
@@ -1098,12 +1196,16 @@ object KidsClassroomManager {
       },
       onPlaybackError = { errMsg ->
         updateState {
-          it.copy(
-            stage = ClassroomStage.IDLE,
-            isAutoTransitionPending = false,
-            activePlaybackWordPosition = -1,
-            statusMessageOverride = errMsg
-          )
+          if (it.stage != ClassroomStage.QARI_RECITING && it.stage != ClassroomStage.KIDS_REPEATING) {
+            it
+          } else {
+            it.copy(
+              stage = ClassroomStage.IDLE,
+              isAutoTransitionPending = false,
+              activePlaybackWordPosition = -1,
+              statusMessageOverride = errMsg
+            )
+          }
         }
       }
     )
@@ -1129,10 +1231,10 @@ object KidsClassroomManager {
     autoNextJob?.cancel()
     activeRetryTailTurn = tailTurn
 
-    // Keep already-correct prefix words visible on the Mushaf; hide only the mistaken tail
-    if (QuranMemorizationManager.isHiddenModeEnabled()) {
-      val tailPositions = (1..tailTurn.uthmaniWords.size).map { tailTurn.wordStartIdx + it }
-      QuranMemorizationManager.hideWordRangeForAyah(state.currentAyah, tailPositions)
+    // Keep the active Ayah clearly visible during Listen & Repeat mistake-tail retry
+    ensureActiveAyahVisibleInListenMode(appCtx, state.currentAyah, verse.allUthmaniWords.size)
+    if (state.isEnabled) {
+      onNavigateToAyahPage?.invoke(state.currentAyah)
     }
 
     updateState {
@@ -1178,12 +1280,16 @@ object KidsClassroomManager {
       },
       onPlaybackError = { errMsg ->
         updateState {
-          it.copy(
-            stage = ClassroomStage.IDLE,
-            isAutoTransitionPending = false,
-            activePlaybackWordPosition = -1,
-            statusMessageOverride = errMsg
-          )
+          if (it.stage != ClassroomStage.QARI_RECITING && it.stage != ClassroomStage.KIDS_REPEATING) {
+            it
+          } else {
+            it.copy(
+              stage = ClassroomStage.IDLE,
+              isAutoTransitionPending = false,
+              activePlaybackWordPosition = -1,
+              statusMessageOverride = errMsg
+            )
+          }
         }
       }
     )
@@ -1469,9 +1575,17 @@ object KidsClassroomManager {
       streamingAsrEngine.resetStreamState()
     }
 
-    if (QuranMemorizationManager.isHiddenModeEnabled()) {
+    val curState = _uiState.value
+    if (mode == KidsPracticeMode.LISTEN_AND_REPEAT) {
+      // Keep the active Ayah clearly visible while the child is listening and reciting in Listen & Repeat mode
+      val totalWords = curState.ayahWords.size.coerceAtLeast(turn.wordStartIdx + turn.uthmaniWords.size)
+      ensureActiveAyahVisibleInListenMode(appCtx, curState.currentAyah, totalWords)
+    } else if (QuranMemorizationManager.isHiddenModeEnabled()) {
       val turnPositions = (1..turn.uthmaniWords.size).map { turn.wordStartIdx + it }
-      QuranMemorizationManager.hideWordRangeForAyah(_uiState.value.currentAyah, turnPositions)
+      QuranMemorizationManager.hideWordRangeForAyah(curState.currentAyah, turnPositions)
+    }
+    if (curState.isEnabled) {
+      onNavigateToAyahPage?.invoke(curState.currentAyah)
     }
 
     updateState {
@@ -1786,7 +1900,10 @@ object KidsClassroomManager {
             return@launch
           }
           if (shouldRepeatSameAyah) {
-            if (QuranMemorizationManager.isHiddenModeEnabled() && latest.ayahWords.isNotEmpty()) {
+            if (latest.practiceMode != KidsPracticeMode.LISTEN_AND_REPEAT &&
+              QuranMemorizationManager.isHiddenModeEnabled() &&
+              latest.ayahWords.isNotEmpty()
+            ) {
               QuranMemorizationManager.hideWordRangeForAyah(
                 suraAyah = effectiveEval.suraAyah,
                 wordPositions = (1..latest.ayahWords.size).toList()
@@ -1921,7 +2038,10 @@ object KidsClassroomManager {
 
     when (action) {
       is PostCelebrationAction.RepeatCurrentAyah -> {
-        if (QuranMemorizationManager.isHiddenModeEnabled() && cur.ayahWords.isNotEmpty()) {
+        if (cur.practiceMode != KidsPracticeMode.LISTEN_AND_REPEAT &&
+          QuranMemorizationManager.isHiddenModeEnabled() &&
+          cur.ayahWords.isNotEmpty()
+        ) {
           QuranMemorizationManager.hideWordRangeForAyah(
             suraAyah = action.suraAyah,
             wordPositions = (1..cur.ayahWords.size).toList()
@@ -2105,8 +2225,7 @@ object KidsClassroomManager {
     if (!enabled && _uiState.value.stage == ClassroomStage.TURN_PASSED) {
       autoNextJob?.cancel()
     }
-    context.applicationContext
-      .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    profilePrefs(context)
       .edit()
       .putBoolean(KEY_AUTO_NEXT, enabled)
       .apply()
@@ -2120,8 +2239,7 @@ object KidsClassroomManager {
 
   fun toggleDockPosition(context: Context) {
     val nextTop = !_uiState.value.isDockedTop
-    context.applicationContext
-      .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    profilePrefs(context)
       .edit()
       .putBoolean(KEY_DOCKED_TOP, nextTop)
       .apply()

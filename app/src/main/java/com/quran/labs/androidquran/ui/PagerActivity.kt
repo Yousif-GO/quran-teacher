@@ -871,7 +871,10 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
         }
         lastObservedReaderPage = page
         QuranMemorizationManager.setCurrentPage(page, quranInfo, this@PagerActivity)
-        if (KidsClassroomManager.isEnabled() && page in 1..604) {
+        if (KidsClassroomManager.isEnabled() &&
+          !KidsClassroomManager.isTouchSafeRecordingActive() &&
+          page in 1..604
+        ) {
           val curClassroomAyah = KidsClassroomManager.currentState().currentAyah
           val curClassroomPage = quranInfo.getPageFromSuraAyah(curClassroomAyah.sura, curClassroomAyah.ayah)
           val curClassroomPos = quranInfo.getPositionFromPage(curClassroomPage, isDualPageVisible)
@@ -1232,6 +1235,10 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
   }
 
   private fun onAyahSelectionChanged(ayahSelection: AyahSelection) {
+    if (KidsClassroomManager.isTouchSafeRecordingActive()) {
+      endAyahMode()
+      return
+    }
     val haveSelection = ayahSelection !== AyahSelection.None
     val currentSelection = ayahSelection.selectionIndicator()
     if (currentSelection is SelectionIndicator.None && haveSelection) {
@@ -2886,13 +2893,17 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
       initialSurah = initialSurah.coerceIn(1, 114),
       isNightPage = quranSettings.isNightMode,
       onPracticeAyah = { targetAyah ->
+        val targetPage = quranInfo.getPageFromSuraAyah(targetAyah.sura, targetAyah.ayah)
+        if (QuranMemorizationManager.isHiddenModeEnabled()) {
+          QuranMemorizationManager.setHiddenModeEnabled(false, targetPage, quranInfo, this@PagerActivity)
+        }
         if (!KidsClassroomManager.isEnabled()) {
           KidsClassroomManager.enableClassroomMode(
             context = this@PagerActivity,
-            currentPage = currentPage,
+            currentPage = targetPage,
             selectedAyah = targetAyah,
             quranInfo = quranInfo,
-            enableWordHiding = true
+            enableWordHiding = false
           )
           syncMemorizationAndTasmeeBarsVisibility()
         }
@@ -2937,14 +2948,24 @@ class PagerActivity : AppCompatActivity(), AudioBarListener, OnBookmarkTagsUpdat
     kidsSessionInitialStars = snapshotRewards.totalStars
     kidsSessionInitialSurahMastered = snapshotRewards.surahMasteredCount[safeSurah] ?: 0
 
+    val targetPage = quranInfo.getPageFromSuraAyah(safeSurah, safeAyah)
+    // In Listen & Repeat mode (and Open Ready), keep the Tajweed page & active Ayah 100% visible!
+    // Only hide words when launching Recite & Reveal (memory recall test).
+    val shouldHideWords = launchMode == com.quran.labs.androidquran.kidsclassroom.KidsLessonLaunchMode.RECITE_AND_REVEAL
+    if (!shouldHideWords && QuranMemorizationManager.isHiddenModeEnabled()) {
+      QuranMemorizationManager.setHiddenModeEnabled(false, targetPage, quranInfo, this)
+    } else if (shouldHideWords && !QuranMemorizationManager.isHiddenModeEnabled()) {
+      QuranMemorizationManager.setHiddenModeEnabled(true, targetPage, quranInfo, this)
+    }
+
     ensurePage(safeSurah, safeAyah)
     if (!KidsClassroomManager.isEnabled()) {
       KidsClassroomManager.enableClassroomMode(
         context = this,
-        currentPage = quranInfo.getPageFromSuraAyah(safeSurah, safeAyah),
+        currentPage = targetPage,
         selectedAyah = targetAyah,
         quranInfo = quranInfo,
-        enableWordHiding = true
+        enableWordHiding = shouldHideWords
       )
       syncMemorizationAndTasmeeBarsVisibility()
     } else {

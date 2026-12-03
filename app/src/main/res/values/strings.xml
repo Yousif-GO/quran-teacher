@@ -854,4 +854,47 @@
   <string name="kids_mode_hub_revision_empty">No tricky words yet — great recitation!</string>
   <string name="kids_mode_hub_revision_summary">%1$s Surahs with words to polish</string>
   <string name="kids_mode_hub_open_analysis">Open Revision Analysis</string>
+
+  <!-- Touch-Safe Recording (Send Now) -->
+  <string name="kids_send_now_btn">Send Now</string>
+  <string name="kids_send_now_cd">Send recording now for grading</string>
+  <string name="kids_recording_touch_safe_hint">Touch-safe · Tap Send Now when done</string>
+
+  <!-- Multi-Kid Family Profiles -->
+  <string name="kids_profiles_title">Kids Profiles</string>
+  <string name="kids_profiles_subtitle">Each child keeps their own stars, badges, streak, and progress on this device</string>
+  <string name="kids_profiles_switch_hint">Switch Kid</string>
+  <string name="kids_profiles_active_badge">Active</string>
+  <string name="kids_profiles_add_btn">Add Child Profile</string>
+  <string name="kids_profiles_manage_btn">Switch or Add Child</string>
+  <string name="kids_profiles_edit_title">Edit Child Profile</string>
+  <string name="kids_profiles_new_title">New Child Profile</string>
+  <string name="kids_profiles_name_label">Child\'s Name</string>
+  <string name="kids_profiles_avatar_label">Choose Avatar</string>
+  <string name="kids_profiles_color_label">Choose Color</string>
+  <string name="kids_profiles_delete_btn">Delete</string>
+  <string name="kids_profiles_delete_confirm_title">Delete %1$s?</string>
+  <string name="kids_profiles_delete_confirm_body">This will permanently remove this child\'s stars, Surah badges, and revision history from this device.</string>
+  <string name="kids_profiles_stats_format">⭐ %1$s · 🏅 %2$s</string>
+  <string name="kids_profiles_count_badge">%1$s Kids</string>
+
+  <!-- First-Launch App Tutorial -->
+  <string name="tutorial_skip_btn">Skip</string>
+  <string name="tutorial_next_btn">Next</string>
+  <string name="tutorial_back_btn">Back</string>
+  <string name="tutorial_start_kids_btn">Start in Kids Mode</string>
+  <string name="tutorial_open_quran_btn">Open Quran Reader</string>
+  <string name="tutorial_done_btn">Got It</string>
+  <string name="tutorial_replay_title">App Guide &amp; Tutorial</string>
+  <string name="tutorial_replay_subtitle">Replay the quick walkthrough for Listen &amp; Repeat, Send Now, and Kids Profiles</string>
+  <string name="tutorial_replay_btn">Watch Tutorial</string>
+  <string name="tutorial_step1_title">Welcome to Quran Teacher</string>
+  <string name="tutorial_step1_body">Full-page color-coded Tajweed Mushaf with an offline, 100%% private on-device AI Quran teacher. Free and ad-free forever.</string>
+  <string name="tutorial_step2_title">Listen &amp; Repeat — Ayah Always Visible</string>
+  <string name="tutorial_step2_body">Hear Sheikh Al-Husary or Al-Minshawi while the Ayah you are practicing stays clearly visible and highlighted right on the Tajweed page.</string>
+  <string name="tutorial_step3_title">Touch-Safe Recording &amp; Send Now</string>
+  <string name="tutorial_step3_body">Kids can hold the phone comfortably without accidental screen touches stopping their recording. When finished reciting, simply tap Send Now!</string>
+  <string name="tutorial_step4_title">Profiles for Every Child</string>
+  <string name="tutorial_step4_body">Sharing one phone or tablet? Create a separate profile for each child so everyone tracks their own stars, badges, and Surahs.</string>
+  <string name="tutorial_step4_name_hint">Child\'s name (optional)</string>
 </resources>

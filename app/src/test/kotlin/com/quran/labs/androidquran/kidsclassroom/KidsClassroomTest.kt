@@ -956,5 +956,211 @@ class KidsClassroomTest {
       com.quran.labs.androidquran.memorization.QuranMemorizationManager.setHiddenModeEnabled(false, 582, quranInfo, context)
     }
   }
+
+  @Test
+  fun testTouchSafeRecordingAbsorbsAccidentalTouchesAndShowsSendNowButton() {
+    val quranInfo = QuranInfo(MadaniDataSource())
+    val onnxFile = KidsAssetDownloader.getOnnxModelFile(context)
+    val vocabFile = KidsAssetDownloader.getVocabFile(context)
+    java.io.RandomAccessFile(onnxFile, "rw").use { it.setLength(121_000_000L) }
+    vocabFile.writeText("{\"<unk>\":0,\"<blk>\":1024}" + " ".repeat(6000))
+
+    try {
+      org.robolectric.Shadows.shadowOf(context as android.app.Application)
+        .grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+
+      KidsClassroomManager.enableClassroomMode(
+        context = context,
+        currentPage = 582,
+        selectedAyah = SuraAyah(78, 1),
+        quranInfo = quranInfo,
+        enableWordHiding = false
+      )
+      assertThat(KidsClassroomManager.isTouchSafeRecordingActive()).isFalse()
+
+      // Enter Stage 3 CHILD_RECITING
+      KidsClassroomManager.beginStage3ChildRecitation(context, mode = KidsPracticeMode.LISTEN_AND_REPEAT)
+      assertThat(KidsClassroomManager.currentState().stage).isEqualTo(ClassroomStage.CHILD_RECITING)
+      assertThat(KidsClassroomManager.isTouchSafeRecordingActive()).isTrue()
+
+      // Accidental tap on the Mushaf page must be absorbed safely WITHOUT stopping recording
+      assertThat(KidsClassroomManager.onMushafPageTapped()).isTrue()
+      assertThat(KidsClassroomManager.currentState().stage).isEqualTo(ClassroomStage.CHILD_RECITING)
+
+      // Overlay renders the dedicated "Send Now" button, hides nav arrows, and keeps orb touch-safe
+      val overlay = KidsClassroomOverlayView(context)
+      overlay.onKidsClassroomStateChanged(KidsClassroomManager.currentState())
+      org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+
+      val sendNowBtn = overlay.findViewWithTag<android.widget.TextView>("kids_send_now_btn")
+      val nextBtn = overlay.findViewWithTag<View>("kids_next_ayah_btn")
+      val prevBtn = overlay.findViewWithTag<View>("kids_prev_ayah_btn")
+      val playOrb = overlay.findViewWithTag<View>("kids_play_orb_btn")
+      val badge = overlay.findViewWithTag<View>("kids_ayah_repeat_badge")
+
+      assertThat(sendNowBtn).isNotNull()
+      assertThat(sendNowBtn.visibility).isEqualTo(View.VISIBLE)
+      assertThat(sendNowBtn.text.toString()).isNotEmpty()
+      assertThat(nextBtn.visibility).isEqualTo(View.GONE)
+      assertThat(prevBtn.visibility).isEqualTo(View.GONE)
+      assertThat(badge.isEnabled).isFalse()
+
+      // Accidental tap on playOrb during CHILD_RECITING must NOT stop recording
+      playOrb.performClick()
+      assertThat(KidsClassroomManager.currentState().stage).isEqualTo(ClassroomStage.CHILD_RECITING)
+
+      // QuranViewPager blocks horizontal swipes while recording
+      val pager = com.quran.labs.androidquran.view.QuranViewPager(context)
+      val downEvent = android.view.MotionEvent.obtain(0L, 0L, android.view.MotionEvent.ACTION_DOWN, 50f, 50f, 0)
+      assertThat(pager.onInterceptTouchEvent(downEvent)).isFalse()
+      assertThat(pager.onTouchEvent(downEvent)).isFalse()
+      downEvent.recycle()
+
+      // Measure height constraint stays compact (<= 160px)
+      overlay.measure(
+        View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+        View.MeasureSpec.makeMeasureSpec(160, View.MeasureSpec.AT_MOST)
+      )
+      assertThat(overlay.measuredHeight).isAtMost(160)
+
+      // Deliberate tap on "Send Now" submits the recitation early for grading
+      sendNowBtn.performClick()
+      org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+      assertThat(KidsClassroomManager.currentState().stage).isNotEqualTo(ClassroomStage.CHILD_RECITING)
+      assertThat(KidsClassroomManager.isTouchSafeRecordingActive()).isFalse()
+    } finally {
+      KidsClassroomManager.disableClassroomMode(context)
+      onnxFile.delete()
+      vocabFile.delete()
+    }
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  fun testActiveAyahRemainsVisibleInListenAndRepeatMode() {
+    val quranInfo = QuranInfo(MadaniDataSource())
+    val onnxFile = KidsAssetDownloader.getOnnxModelFile(context)
+    val vocabFile = KidsAssetDownloader.getVocabFile(context)
+    java.io.RandomAccessFile(onnxFile, "rw").use { it.setLength(121_000_000L) }
+    vocabFile.writeText("{\"<unk>\":0,\"<blk>\":1024}" + " ".repeat(6000))
+
+    try {
+      org.robolectric.Shadows.shadowOf(context as android.app.Application)
+        .grantPermissions(android.Manifest.permission.RECORD_AUDIO)
+
+      // Even if hidden mode was previously active on page 582, starting Listen & Repeat
+      // keeps the active Ayah (78:1) 100% visible while listening and reciting!
+      KidsClassroomManager.enableClassroomMode(
+        context = context,
+        currentPage = 582,
+        selectedAyah = SuraAyah(78, 1),
+        quranInfo = quranInfo,
+        enableWordHiding = true
+      )
+      KidsClassroomManager.beginStage3ChildRecitation(context, mode = KidsPracticeMode.LISTEN_AND_REPEAT)
+      assertThat(KidsClassroomManager.currentState().stage).isEqualTo(ClassroomStage.CHILD_RECITING)
+      assertThat(
+        com.quran.labs.androidquran.memorization.QuranMemorizationManager.isWordRevealed(582, SuraAyah(78, 1), 1)
+      ).isTrue()
+      assertThat(
+        com.quran.labs.androidquran.memorization.QuranMemorizationManager.isWordRevealed(582, SuraAyah(78, 1), 2)
+      ).isTrue()
+
+      // Verify HighlightingImageView renders the dark calligraphy visibly (not masked white)
+      val opaqueTajweedBmp = Bitmap.createBitmap(400, 200, Bitmap.Config.ARGB_8888)
+      opaqueTajweedBmp.eraseColor(Color.WHITE)
+      for (y in 55..75) {
+        for (x in 240..340) opaqueTajweedBmp.setPixel(x, y, Color.rgb(20, 20, 20))
+        for (x in 90..190) opaqueTajweedBmp.setPixel(x, y, Color.rgb(210, 35, 35))
+      }
+      val ay1 = SuraAyah(78, 1)
+      val glyphs = listOf(
+        GlyphCoords(WordGlyph(ay1, 1, 1), 1, RectF(220f, 40f, 360f, 95f)),
+        GlyphCoords(WordGlyph(ay1, 2, 2), 1, RectF(70f, 40f, 210f, 95f)),
+        GlyphCoords(AyahEndGlyph(ay1, 3), 1, RectF(20f, 40f, 65f, 95f))
+      )
+      val ayahCoords = AyahCoordinates(
+        582,
+        mapOf("78:1" to listOf(AyahBounds(1, 1, RectF(20f, 40f, 360f, 95f)))),
+        PageGlyphsCoords(582, glyphs),
+        emptyMap(),
+        0f
+      )
+      val imageView = HighlightingImageView(context).apply {
+        setImageDrawable(BitmapDrawable(context.resources, opaqueTajweedBmp))
+        setPageData(PageCoordinates(582, RectF(0f, 0f, 400f, 200f), emptyList(), emptyList()), emptySet())
+        setAyahData(ayahCoords)
+        measure(
+          View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+          View.MeasureSpec.makeMeasureSpec(200, View.MeasureSpec.EXACTLY)
+        )
+        layout(0, 0, 400, 200)
+      }
+      val outReciting = Bitmap.createBitmap(400, 200, Bitmap.Config.ARGB_8888)
+      outReciting.eraseColor(Color.WHITE)
+      imageView.draw(Canvas(outReciting))
+      val visibleWord1Px = outReciting.getPixel(290, 65)
+      assertThat(Color.red(visibleWord1Px)).isLessThan(120)
+    } finally {
+      KidsClassroomManager.disableClassroomMode(context)
+      com.quran.labs.androidquran.memorization.QuranMemorizationManager.setHiddenModeEnabled(false, 582, quranInfo, context)
+      onnxFile.delete()
+      vocabFile.delete()
+    }
+  }
+
+  @Test
+  fun testMultiKidProfilesIsolateProgressAndOnboardingTutorialState() {
+    try {
+      KidsProfileStore.clearForTests(context)
+      RewardsDataStore.clearForTests(context)
+      KidsSurahAnalysisStore.clearForTests(context)
+      KidsOnboardingTutorialActivity.resetForTests(context)
+
+      // 1. First-launch tutorial shows once on fresh install, then hides after completion
+      assertThat(KidsOnboardingTutorialActivity.shouldShow(context)).isTrue()
+      KidsOnboardingTutorialActivity.markCompleted(context)
+      assertThat(KidsOnboardingTutorialActivity.shouldShow(context)).isFalse()
+
+      // 2. Multi-kid profiles isolate stars, badges, tricky words, and classroom settings
+      KidsProfileStore.initialize(context)
+      val firstProfile = KidsProfileStore.state.value.activeProfile
+      KidsProfileStore.updateProfile(context, firstProfile.id, "يوسف", "🦁", 0xFF0F766EL)
+      RewardsDataStore.recordAyahStars(context, surah = 112, ayah = 1, starsEarned = 3)
+      KidsClassroomManager.setAyahRepeatTarget(context, 5)
+      assertThat(RewardsDataStore.state.value.totalStars).isEqualTo(3)
+
+      // Create second child profile on the same device -> starts fresh at 0 stars & default repeat 1
+      val secondProfile = KidsProfileStore.createProfile(
+        context = context,
+        name = "مريم",
+        avatarEmoji = "🦋",
+        accentColorHex = 0xFF7C3AEDL,
+        switchImmediately = true
+      )
+      assertThat(KidsProfileStore.state.value.profiles).hasSize(2)
+      assertThat(KidsProfileStore.state.value.activeProfileId).isEqualTo(secondProfile.id)
+      assertThat(RewardsDataStore.state.value.totalStars).isEqualTo(0)
+      assertThat(KidsClassroomManager.currentState().ayahRepeatTarget).isEqualTo(1)
+
+      RewardsDataStore.recordAyahStars(context, surah = 1, ayah = 1, starsEarned = 2)
+      assertThat(RewardsDataStore.state.value.totalStars).isEqualTo(2)
+
+      // Switching back to first child restores their exact 3 stars and 5x repeat setting
+      assertThat(KidsProfileStore.switchActiveProfile(context, firstProfile.id)).isTrue()
+      assertThat(RewardsDataStore.state.value.totalStars).isEqualTo(3)
+      assertThat(KidsClassroomManager.currentState().ayahRepeatTarget).isEqualTo(5)
+
+      // Deleting second child succeeds, but deleting the final remaining profile is refused
+      assertThat(KidsProfileStore.deleteProfile(context, secondProfile.id)).isTrue()
+      assertThat(KidsProfileStore.state.value.profiles).hasSize(1)
+      assertThat(KidsProfileStore.deleteProfile(context, firstProfile.id)).isFalse()
+    } finally {
+      KidsProfileStore.clearForTests(context)
+      RewardsDataStore.clearForTests(context)
+      KidsSurahAnalysisStore.clearForTests(context)
+      KidsOnboardingTutorialActivity.resetForTests(context)
+    }
+  }
 }
 

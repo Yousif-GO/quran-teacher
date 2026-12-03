@@ -157,7 +157,21 @@ class MemorizationHighlightsDrawer(
       return
     }
 
+    val kidsState = com.quran.labs.androidquran.kidsclassroom.KidsClassroomManager.currentState()
+    val keepActiveKidsAyahVisible = kidsState.isEnabled &&
+      kidsState.practiceMode == com.quran.labs.androidquran.kidsclassroom.KidsPracticeMode.LISTEN_AND_REPEAT &&
+      (kidsState.stage == com.quran.labs.androidquran.kidsclassroom.ClassroomStage.QARI_RECITING ||
+        kidsState.stage == com.quran.labs.androidquran.kidsclassroom.ClassroomStage.KIDS_REPEATING ||
+        kidsState.stage == com.quran.labs.androidquran.kidsclassroom.ClassroomStage.CHILD_RECITING ||
+        kidsState.stage == com.quran.labs.androidquran.kidsclassroom.ClassroomStage.SCORING ||
+        kidsState.stage == com.quran.labs.androidquran.kidsclassroom.ClassroomStage.TURN_PASSED ||
+        kidsState.stage == com.quran.labs.androidquran.kidsclassroom.ClassroomStage.TURN_RETRY)
+
     for ((suraAyah, glyphList) in glyphsCoords.glyphsByAyah) {
+      if (keepActiveKidsAyahVisible && suraAyah == kidsState.currentAyah) {
+        // Never hide or clip the active Ayah while the child is listening and reciting in Listen & Repeat mode
+        continue
+      }
       val wordPositions = glyphList
         .mapNotNull { (it.glyph as? WordGlyph)?.wordPosition }
         .distinct()
@@ -269,7 +283,21 @@ class MemorizationHighlightsDrawer(
 
     unrevealedWordsPath.reset()
 
+    val kidsState = com.quran.labs.androidquran.kidsclassroom.KidsClassroomManager.currentState()
+    val keepActiveKidsAyahVisible = kidsState.isEnabled &&
+      kidsState.practiceMode == com.quran.labs.androidquran.kidsclassroom.KidsPracticeMode.LISTEN_AND_REPEAT &&
+      (kidsState.stage == com.quran.labs.androidquran.kidsclassroom.ClassroomStage.QARI_RECITING ||
+        kidsState.stage == com.quran.labs.androidquran.kidsclassroom.ClassroomStage.KIDS_REPEATING ||
+        kidsState.stage == com.quran.labs.androidquran.kidsclassroom.ClassroomStage.CHILD_RECITING ||
+        kidsState.stage == com.quran.labs.androidquran.kidsclassroom.ClassroomStage.SCORING ||
+        kidsState.stage == com.quran.labs.androidquran.kidsclassroom.ClassroomStage.TURN_PASSED ||
+        kidsState.stage == com.quran.labs.androidquran.kidsclassroom.ClassroomStage.TURN_RETRY)
+
     for ((suraAyah, glyphList) in glyphsCoords.glyphsByAyah) {
+      if (keepActiveKidsAyahVisible && suraAyah == kidsState.currentAyah) {
+        // Never hide or clip the active Ayah while the child is listening and reciting in Listen & Repeat mode
+        continue
+      }
       val wordPositions = glyphList
         .mapNotNull { (it.glyph as? WordGlyph)?.wordPosition }
         .distinct()

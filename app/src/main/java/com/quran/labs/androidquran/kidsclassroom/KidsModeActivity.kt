@@ -31,6 +31,7 @@ class KidsModeActivity : AppCompatActivity() {
     enableEdgeToEdge()
     super.onCreate(savedInstanceState)
 
+    KidsProfileStore.initialize(applicationContext)
     RewardsDataStore.initialize(applicationContext)
     KidsSurahAnalysisStore.ensureLoaded(applicationContext)
     val isNightMode = QuranSettings.getInstance(this).isNightMode
@@ -45,6 +46,9 @@ class KidsModeActivity : AppCompatActivity() {
           onExitToNormalMode = { exitToNormalMode() },
           onDownloadTajweedPages = {
             startActivity(QuranDataActivity.downloadTajweedPagesIntent(this, returnToKidsMode = true))
+          },
+          onReplayTutorial = {
+            startActivity(KidsOnboardingTutorialActivity.createIntent(this, isReplay = true))
           },
           onLaunchSurahLesson = { surah, ayah, launchMode ->
             launchSurahInKidsMode(surah, ayah, launchMode)

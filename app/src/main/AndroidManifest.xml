@@ -117,6 +117,11 @@
         android:exported="false"/>
 
     <activity
+        android:name=".kidsclassroom.KidsOnboardingTutorialActivity"
+        android:theme="@style/QuranToolBarDayNight"
+        android:exported="false"/>
+
+    <activity
         android:name=".kidsclassroom.KidsAchievementsActivity"
         android:theme="@style/QuranToolBarDayNight"
         android:exported="false"/>

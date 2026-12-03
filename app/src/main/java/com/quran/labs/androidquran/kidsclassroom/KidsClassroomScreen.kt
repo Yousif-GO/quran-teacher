@@ -677,7 +677,9 @@ fun KidsClassroomScreen(
                         color = borderColor,
                         shape = RoundedCornerShape(14.dp)
                       )
-                      .clickable { onTapWordForSlowMo(wordIdxInTurn) }
+                      .clickable(enabled = state.stage != ClassroomStage.CHILD_RECITING) {
+                        onTapWordForSlowMo(wordIdxInTurn)
+                      }
                       .padding(horizontal = 8.dp, vertical = 4.dp)
                       .testTag("tajweed_word_$wordIdxInTurn")
                   ) {
@@ -1109,25 +1111,15 @@ private fun ModeAControlsRow(
           shape = RoundedCornerShape(16.dp),
           colors = ButtonDefaults.buttonColors(containerColor = EmeraldBright),
           modifier = Modifier
-            .weight(1.3f)
-            .defaultMinSize(minHeight = 52.dp)
-            .testTag("kids_done_speaking_btn")
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 54.dp)
+            .testTag("kids_send_now_btn")
         ) {
           Text(
-            text = stringResource(R.string.kids_classroom_stop_mic_btn),
+            text = "➤ " + stringResource(R.string.kids_send_now_btn),
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 14.sp
+            fontSize = 16.sp
           )
-        }
-        OutlinedButton(
-          onClick = onStopLoop,
-          shape = RoundedCornerShape(16.dp),
-          modifier = Modifier
-            .weight(0.7f)
-            .defaultMinSize(minHeight = 52.dp)
-            .testTag("kids_stop_loop_btn")
-        ) {
-          Text("⏹ " + stringResource(R.string.kids_classroom_stop_loop_btn), fontWeight = FontWeight.Bold)
         }
       }
       isLoopActive -> {

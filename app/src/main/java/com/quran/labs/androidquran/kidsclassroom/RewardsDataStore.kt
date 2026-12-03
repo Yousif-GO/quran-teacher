@@ -203,13 +203,75 @@ object RewardsDataStore {
   @Volatile
   private var initialized = false
 
+  @Volatile
+  private var activeProfileId: String = KidsProfileStore.DEFAULT_PROFILE_ID
+
   fun initialize(context: Context) {
-    if (initialized) return
+    val targetProfileId = KidsProfileStore.activeProfileId()
+    if (initialized && activeProfileId == targetProfileId) return
     synchronized(this) {
-      if (initialized) return
-      reloadFromPrefs(prefs(context))
+      if (initialized && activeProfileId == targetProfileId) return
+      activeProfileId = targetProfileId
+      reloadFromPrefs(prefs(context, targetProfileId))
       initialized = true
     }
+  }
+
+  /**
+   * Switches the active rewards store to [profileId] and immediately emits that child's
+   * isolated stars, daily streak, Surah medallions, and milestone progress.
+   */
+  fun switchProfile(context: Context, profileId: String) {
+    val safeId = profileId.ifBlank { KidsProfileStore.DEFAULT_PROFILE_ID }
+    synchronized(this) {
+      activeProfileId = safeId
+      reloadFromPrefs(prefs(context, safeId))
+      initialized = true
+    }
+  }
+
+  fun setLearnerNameForProfile(context: Context, profileId: String, name: String) {
+    val safeId = profileId.ifBlank { KidsProfileStore.DEFAULT_PROFILE_ID }
+    val sanitized = name.trim().take(28)
+    val sp = prefs(context, safeId)
+    sp.edit().putString(KEY_LEARNER_NAME, sanitized).apply()
+    if (safeId == activeProfileId) {
+      synchronized(this) {
+        reloadFromPrefs(sp)
+        initialized = true
+      }
+    }
+  }
+
+  fun clearProfileData(context: Context, profileId: String) {
+    val safeId = profileId.ifBlank { KidsProfileStore.DEFAULT_PROFILE_ID }
+    prefs(context, safeId).edit().clear().commit()
+    if (safeId == activeProfileId) {
+      synchronized(this) {
+        reloadFromPrefs(prefs(context, safeId))
+      }
+    }
+  }
+
+  /**
+   * Reads `(totalStars, earnedSurahBadgeCount)` for any child profile without altering active state.
+   */
+  fun readStatsForProfile(context: Context, profileId: String): Pair<Int, Int> {
+    val sp = prefs(context, profileId)
+    var totalStars = 0
+    var badgeCount = 0
+    for ((k, v) in sp.all) {
+      if (k.startsWith(KEY_AYAH_STARS_PREFIX) && v is Int && v > 0) {
+        totalStars += v
+      } else if (k.startsWith(KEY_SURAH_BADGE_PREFIX) && v is String) {
+        val surahNum = k.removePrefix(KEY_SURAH_BADGE_PREFIX).toIntOrNull() ?: continue
+        val parsed = parseSurahBadge(surahNum, v)
+        if (parsed != null && parsed.tier != SurahBadgeTier.NONE) {
+          badgeCount += 1
+        }
+      }
+    }
+    return totalStars to badgeCount
   }
 
   /**
@@ -382,8 +444,11 @@ object RewardsDataStore {
     initialized = true
   }
 
-  private fun prefs(context: Context): SharedPreferences =
-    context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+  private fun prefs(context: Context, profileId: String = activeProfileId): SharedPreferences =
+    context.applicationContext.getSharedPreferences(
+      KidsProfileStore.prefsNameForProfile(PREFS_NAME, profileId),
+      Context.MODE_PRIVATE
+    )
 
   private fun updateStreakLocked(
     sp: SharedPreferences,

@@ -127,17 +127,53 @@ object KidsSurahAnalysisStore {
 
   private val lock = Any()
   private var loaded = false
+  private var activeProfileId: String = KidsProfileStore.DEFAULT_PROFILE_ID
   private val surahs = LinkedHashMap<Int, MutableSurahEntry>()
 
   private val _summaries = MutableStateFlow<Map<Int, SurahAnalysisSummary>>(emptyMap())
   val summaries: StateFlow<Map<Int, SurahAnalysisSummary>> = _summaries.asStateFlow()
 
   fun ensureLoaded(context: Context) {
+    val targetProfileId = KidsProfileStore.activeProfileId()
     synchronized(lock) {
-      if (loaded) return
+      if (loaded && activeProfileId == targetProfileId) return
+      activeProfileId = targetProfileId
+      surahs.clear()
       loadFromPrefsLocked(context.applicationContext)
       loaded = true
       emitSnapshotLocked()
+    }
+  }
+
+  /**
+   * Switches active revision analytics to [profileId] so each child keeps separate tricky words.
+   */
+  fun switchProfile(context: Context, profileId: String) {
+    val safeId = profileId.ifBlank { KidsProfileStore.DEFAULT_PROFILE_ID }
+    synchronized(lock) {
+      activeProfileId = safeId
+      surahs.clear()
+      loadFromPrefsLocked(context.applicationContext)
+      loaded = true
+      emitSnapshotLocked()
+    }
+  }
+
+  fun clearProfileData(context: Context, profileId: String) {
+    val safeId = profileId.ifBlank { KidsProfileStore.DEFAULT_PROFILE_ID }
+    val appCtx = context.applicationContext
+    synchronized(lock) {
+      appCtx.getSharedPreferences(
+        KidsProfileStore.prefsNameForProfile(PREFS_NAME, safeId),
+        Context.MODE_PRIVATE
+      )
+        .edit()
+        .clear()
+        .commit()
+      if (safeId == activeProfileId) {
+        surahs.clear()
+        emitSnapshotLocked()
+      }
     }
   }
 
@@ -265,13 +301,19 @@ object KidsSurahAnalysisStore {
     synchronized(lock) {
       surahs.clear()
       loaded = true
-      appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+      prefsForActiveProfile(appCtx)
         .edit()
         .remove(KEY_ANALYSIS_JSON)
         .commit()
       emitSnapshotLocked()
     }
   }
+
+  private fun prefsForActiveProfile(appCtx: Context) =
+    appCtx.getSharedPreferences(
+      KidsProfileStore.prefsNameForProfile(PREFS_NAME, activeProfileId),
+      Context.MODE_PRIVATE
+    )
 
   internal fun reloadFromDiskForTests(context: Context) {
     val appCtx = context.applicationContext
@@ -422,7 +464,7 @@ object KidsSurahAnalysisStore {
         surahsArr.put(sObj)
       }
       root.put("surahs", surahsArr)
-      appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+      prefsForActiveProfile(appCtx)
         .edit()
         .putString(KEY_ANALYSIS_JSON, root.toString())
         .apply()
@@ -433,7 +475,7 @@ object KidsSurahAnalysisStore {
 
   private fun loadFromPrefsLocked(appCtx: Context) {
     try {
-      val raw = appCtx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+      val raw = prefsForActiveProfile(appCtx)
         .getString(KEY_ANALYSIS_JSON, null)
       if (raw.isNullOrBlank()) return
       val root = JSONObject(raw)

@@ -83,6 +83,7 @@ class KidsClassroomOverlayView @JvmOverloads constructor(
 
   private val density = resources.displayMetrics.density
   private val playOrbView: KidsMinimalPlayOrbView
+  private val sendNowBtn: TextView
   private val prevAyahBtn: KidsAyahNavCircleView
   private val nextAyahBtn: KidsAyahNavCircleView
   private val ayahRepBadge: TextView
@@ -90,6 +91,7 @@ class KidsClassroomOverlayView @JvmOverloads constructor(
   private val optionsRevealBtn: ImageButton
 
   private var lastFocusModeActive: Boolean? = null
+  private var lastRecordingLockActive: Boolean? = null
   private var lastBadgeFillColor: Int = Color.argb(175, 15, 23, 42)
   private var lastBadgeStrokeColor: Int = Color.argb(95, 148, 163, 184)
   private var badgeColorAnimator: ValueAnimator? = null
@@ -114,13 +116,46 @@ class KidsClassroomOverlayView @JvmOverloads constructor(
       }
     }
 
+    val sendNowDrawable = GradientDrawable().apply {
+      shape = GradientDrawable.RECTANGLE
+      cornerRadius = dp(24).toFloat()
+      setColor(Color.rgb(5, 150, 105))
+      setStroke(dp(1), Color.argb(220, 110, 231, 183))
+    }
+
+    sendNowBtn = TextView(context).apply {
+      setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+      setTypeface(typeface, Typeface.BOLD)
+      setTextColor(Color.WHITE)
+      gravity = Gravity.CENTER
+      maxLines = 1
+      val hPad = dp(18)
+      val vPad = dp(10)
+      setPadding(hPad, vPad, hPad, vPad)
+      minHeight = dp(44)
+      background = sendNowDrawable
+      elevation = dp(4).toFloat()
+      tag = "kids_send_now_btn"
+      contentDescription = context.getString(R.string.kids_send_now_cd)
+      visibility = View.GONE
+      attachTactilePressFeedback(0.95f)
+      setOnClickListener {
+        val cur = KidsClassroomManager.currentState()
+        if (cur.stage == ClassroomStage.CHILD_RECITING) {
+          KidsClassroomManager.finishChildRecitationEarly()
+        }
+      }
+    }
+
     // RTL Quran direction: Left arrow (|<) proceeds to Next Ayah, Right arrow (>|) goes back to Previous Ayah
     nextAyahBtn = KidsAyahNavCircleView(context, pointLeft = true).apply {
       contentDescription = context.getString(R.string.kids_next_ayah_cd)
       tag = "kids_next_ayah_btn"
       attachTactilePressFeedback(0.91f)
       setOnClickListener {
-        onNextAyah?.invoke() ?: KidsClassroomManager.advanceToNextAyah(context, autoPlay = false)
+        if (!KidsClassroomManager.isTouchSafeRecordingActive()) {
+          onNextAyah?.invoke() ?: KidsClassroomManager.advanceToNextAyah(context, autoPlay = false)
+        }
       }
     }
 
@@ -129,7 +164,9 @@ class KidsClassroomOverlayView @JvmOverloads constructor(
       tag = "kids_prev_ayah_btn"
       attachTactilePressFeedback(0.91f)
       setOnClickListener {
-        onPreviousAyah?.invoke() ?: KidsClassroomManager.goToPreviousAyah(context, autoPlay = false)
+        if (!KidsClassroomManager.isTouchSafeRecordingActive()) {
+          onPreviousAyah?.invoke() ?: KidsClassroomManager.goToPreviousAyah(context, autoPlay = false)
+        }
       }
     }
 
@@ -149,6 +186,13 @@ class KidsClassroomOverlayView @JvmOverloads constructor(
         playOrbView,
         LinearLayout.LayoutParams(dp(58), dp(56)).apply {
           setMargins(0, dp(2), 0, dp(2))
+        }
+      )
+      addView(
+        sendNowBtn,
+        LinearLayout.LayoutParams(LayoutParams.WRAP_CONTENT, dp(44)).apply {
+          marginStart = dp(8)
+          marginEnd = dp(4)
         }
       )
       addView(
@@ -185,7 +229,9 @@ class KidsClassroomOverlayView @JvmOverloads constructor(
       contentDescription = context.getString(R.string.memorization_options_menu)
       attachTactilePressFeedback(0.95f)
       setOnClickListener {
-        onRequestOptionsSheet?.invoke()
+        if (!KidsClassroomManager.isTouchSafeRecordingActive()) {
+          onRequestOptionsSheet?.invoke()
+        }
       }
     }
 
@@ -199,7 +245,9 @@ class KidsClassroomOverlayView @JvmOverloads constructor(
       contentDescription = context.getString(R.string.memorization_options_menu)
       attachTactilePressFeedback(0.92f)
       setOnClickListener {
-        onRequestOptionsSheet?.invoke()
+        if (!KidsClassroomManager.isTouchSafeRecordingActive()) {
+          onRequestOptionsSheet?.invoke()
+        }
       }
     }
 
@@ -233,13 +281,14 @@ class KidsClassroomOverlayView @JvmOverloads constructor(
     }
 
     when {
-      cur.stage == ClassroomStage.CHILD_RECITING -> {
-        KidsClassroomManager.finishChildRecitationEarly()
+      cur.stage == ClassroomStage.CHILD_RECITING || cur.stage == ClassroomStage.SCORING -> {
+        // Touch-safe recording & grading: tapping the live mic indicator does NOT stop recording
+        // or abort in-flight grading. The child submits intentionally via the "Send Now" button.
+        return
       }
       cur.stage == ClassroomStage.QARI_RECITING ||
         cur.stage == ClassroomStage.KIDS_REPEATING ||
         cur.stage == ClassroomStage.TASMEE_STREAMING ||
-        cur.stage == ClassroomStage.SCORING ||
         cur.isAutoTransitionPending -> {
         KidsClassroomManager.stopActiveLoop()
       }
@@ -263,7 +312,11 @@ class KidsClassroomOverlayView @JvmOverloads constructor(
   }
 
   override fun onKidsClassroomStateChanged(state: KidsClassroomUiState) {
-    post { renderState(state) }
+    if (android.os.Looper.myLooper() == android.os.Looper.getMainLooper()) {
+      renderState(state)
+    } else {
+      post { renderState(state) }
+    }
   }
 
   private fun renderState(state: KidsClassroomUiState) {
@@ -279,10 +332,15 @@ class KidsClassroomOverlayView @JvmOverloads constructor(
       state.stage == ClassroomStage.CHILD_RECITING ||
       state.stage == ClassroomStage.TASMEE_STREAMING ||
       state.stage == ClassroomStage.SCORING
-
-    updateFocusChrome(isSessionActive)
+    val isChildRecording = state.stage == ClassroomStage.CHILD_RECITING
 
     val isArabic = MemoryFlashcardManager.isAppInArabicMode(context)
+    val localizedRes = com.quran.labs.androidquran.memorization.MemorizationFormatting.localizedResources(context, isArabic)
+    sendNowBtn.text = "➤ ${localizedRes.getString(R.string.kids_send_now_btn)}"
+
+    updateTouchSafeRecordingChrome(isChildRecording)
+    updateFocusChrome(isSessionActive, isChildRecording)
+
     val sNum = MemoryFlashcardManager.formatNumber(state.currentAyah.sura, isArabic)
     val aNum = MemoryFlashcardManager.formatNumber(state.currentAyah.ayah, isArabic)
     val baseLabel = "$sNum:$aNum"
@@ -352,12 +410,34 @@ class KidsClassroomOverlayView @JvmOverloads constructor(
     animateBadgeColors(targetFill, targetStroke)
   }
 
-  private fun updateFocusChrome(isSessionActive: Boolean) {
-    if (lastFocusModeActive == isSessionActive) return
+  private fun updateTouchSafeRecordingChrome(isChildRecording: Boolean) {
+    if (lastRecordingLockActive == isChildRecording) return
+    lastRecordingLockActive = isChildRecording
+
+    sendNowBtn.visibility = if (isChildRecording) View.VISIBLE else View.GONE
+    nextAyahBtn.visibility = if (isChildRecording) View.GONE else View.VISIBLE
+    prevAyahBtn.visibility = if (isChildRecording) View.GONE else View.VISIBLE
+
+    nextAyahBtn.isEnabled = !isChildRecording
+    prevAyahBtn.isEnabled = !isChildRecording
+    ayahRepBadge.isEnabled = !isChildRecording
+    optionsRevealBtn.isEnabled = !isChildRecording
+  }
+
+  private fun updateFocusChrome(isSessionActive: Boolean, isChildRecording: Boolean) {
+    if (lastFocusModeActive == isSessionActive && !isChildRecording) return
     lastFocusModeActive = isSessionActive
 
-    val secondaryAlpha = if (isSessionActive) 0.42f else 0.92f
-    val optionsAlpha = if (isSessionActive) 0.44f else 0.80f
+    val secondaryAlpha = when {
+      isChildRecording -> 0.25f
+      isSessionActive -> 0.42f
+      else -> 0.92f
+    }
+    val optionsAlpha = when {
+      isChildRecording -> 0.25f
+      isSessionActive -> 0.44f
+      else -> 0.80f
+    }
     val secondaryScale = if (isSessionActive) 0.94f else 1.0f
     val durationMs = if (isSessionActive) 200L else 170L
 

@@ -117,6 +117,7 @@ fun KidsModeRootScreen(
   onTabOverrideConsumed: () -> Unit = {},
   onExitToNormalMode: () -> Unit,
   onDownloadTajweedPages: () -> Unit = {},
+  onReplayTutorial: () -> Unit = {},
   onLaunchSurahLesson: (surah: Int, ayah: Int, launchMode: KidsLessonLaunchMode) -> Unit,
   modifier: Modifier = Modifier
 ) {
@@ -130,18 +131,20 @@ fun KidsModeRootScreen(
   val coroutineScope = rememberCoroutineScope()
 
   LaunchedEffect(Unit) {
+    KidsProfileStore.initialize(context)
     RewardsDataStore.initialize(context)
     KidsSurahAnalysisStore.ensureLoaded(context)
     KidsClassroomManager.ensureKidsTabInitialized(context)
   }
 
+  val profilesState by KidsProfileStore.state.collectAsState()
   val rewards by RewardsDataStore.state.collectAsState()
   val kidsState by KidsClassroomManager.uiState.collectAsState()
   val returnEvent by KidsModeNavigationState.pendingReturnEvent.collectAsState()
   val analysisSummaries by KidsSurahAnalysisStore.summaries.collectAsState()
 
   var activeTab by remember { mutableStateOf(initialTab) }
-  var showEditNameDialog by remember { mutableStateOf(false) }
+  var showProfileSwitcherSheet by remember { mutableStateOf(false) }
   var analysisSheetSurah by remember { mutableStateOf<Int?>(null) }
 
   // Honor tab override from onNewIntent (e.g. returning directly to Islands or Rewards)
@@ -164,8 +167,11 @@ fun KidsModeRootScreen(
     activeTab = KidsModeTab.ISLANDS
   }
 
-  val displayName = rewards.learnerName.ifBlank {
-    res.getString(R.string.kids_achievements_default_name)
+  val activeProfile = profilesState.activeProfile
+  val displayName = activeProfile.name.ifBlank {
+    rewards.learnerName.ifBlank {
+      res.getString(R.string.kids_achievements_default_name)
+    }
   }
 
   CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
@@ -179,13 +185,15 @@ fun KidsModeRootScreen(
         // Persistent lightweight Kids Explorer Top Bar
         KidsExplorerTopBar(
           displayName = displayName,
+          activeProfile = activeProfile,
+          profileCount = profilesState.profiles.size,
           rewards = rewards,
           isArabic = isArabic,
           isDark = isDark,
           res = res,
           onProfileClick = {
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-            showEditNameDialog = true
+            showProfileSwitcherSheet = true
           },
           onRewardsPillClick = {
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -235,7 +243,7 @@ fun KidsModeRootScreen(
                   isArabic = isArabic,
                   isDark = isDark,
                   res = res,
-                  onEditNameClick = { showEditNameDialog = true },
+                  onEditNameClick = { showProfileSwitcherSheet = true },
                   onPracticeSurah = { surah ->
                     onLaunchSurahLesson(surah, 1, KidsLessonLaunchMode.OPEN_READY)
                   }
@@ -245,13 +253,17 @@ fun KidsModeRootScreen(
               KidsModeTab.PRACTICE_HUB -> {
                 KidsPracticeHubTab(
                   displayName = displayName,
+                  profilesState = profilesState,
                   rewards = rewards,
                   kidsState = kidsState,
                   analysisSummaries = analysisSummaries,
                   isArabic = isArabic,
                   isDark = isDark,
                   res = res,
-                  onEditNameClick = { showEditNameDialog = true },
+                  onEditNameClick = { showProfileSwitcherSheet = true },
+                  onQuickSwitchProfile = { profileId ->
+                    KidsProfileStore.switchActiveProfile(context, profileId)
+                  },
                   onSelectQari = { qari -> KidsClassroomManager.setSelectedTeacherQari(context, qari) },
                   onSelectDifficulty = { level -> KidsClassroomManager.setDifficultyLevel(context, level) },
                   onSetAyahRepeat = { count -> KidsClassroomManager.setAyahRepeatTarget(context, count) },
@@ -262,6 +274,7 @@ fun KidsModeRootScreen(
                   },
                   onOpenSurahAnalysis = { surah -> analysisSheetSurah = surah },
                   onDownloadTajweedPages = onDownloadTajweedPages,
+                  onReplayTutorial = onReplayTutorial,
                   onSwitchToNormalMode = onExitToNormalMode
                 )
               }
@@ -288,15 +301,37 @@ fun KidsModeRootScreen(
       )
     }
 
-    if (showEditNameDialog) {
-      EditLearnerNameDialog(
-        currentName = rewards.learnerName,
+    if (showProfileSwitcherSheet) {
+      KidsProfileSwitcherSheet(
+        profilesState = profilesState,
+        isArabic = isArabic,
+        isDark = isDark,
         res = res,
-        onDismiss = { showEditNameDialog = false },
-        onSave = { newName ->
-          RewardsDataStore.setLearnerName(context, newName)
-          showEditNameDialog = false
-        }
+        onSelectProfile = { profileId ->
+          KidsProfileStore.switchActiveProfile(context, profileId)
+        },
+        onCreateProfile = { name, avatar, colorHex ->
+          KidsProfileStore.createProfile(
+            context = context,
+            name = name,
+            avatarEmoji = avatar,
+            accentColorHex = colorHex,
+            switchImmediately = true
+          )
+        },
+        onUpdateProfile = { profileId, name, avatar, colorHex ->
+          KidsProfileStore.updateProfile(
+            context = context,
+            profileId = profileId,
+            name = name,
+            avatarEmoji = avatar,
+            accentColorHex = colorHex
+          )
+        },
+        onDeleteProfile = { profileId ->
+          KidsProfileStore.deleteProfile(context, profileId)
+        },
+        onDismiss = { showProfileSwitcherSheet = false }
       )
     }
 
@@ -331,6 +366,8 @@ fun KidsModeRootScreen(
 @Composable
 private fun KidsExplorerTopBar(
   displayName: String,
+  activeProfile: KidsProfile,
+  profileCount: Int,
   rewards: KidsRewardsState,
   isArabic: Boolean,
   isDark: Boolean,
@@ -339,9 +376,9 @@ private fun KidsExplorerTopBar(
   onRewardsPillClick: () -> Unit,
   onSwitchToNormalMode: () -> Unit
 ) {
-  val rank = rewards.learnerRank
   val starsStr = MemoryFlashcardManager.formatNumber(rewards.totalStars, isArabic)
   val streakStr = MemoryFlashcardManager.formatNumber(rewards.streakDays, isArabic)
+  val profileAccent = Color(activeProfile.accentColorHex)
 
   Surface(
     color = if (isDark) Color(0xFF0A2233) else Color(0xFF0F766E),
@@ -358,7 +395,7 @@ private fun KidsExplorerTopBar(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-      // Child Avatar & Name Pill
+      // Child Avatar & Name Switcher Pill
       Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -367,31 +404,49 @@ private fun KidsExplorerTopBar(
           .clip(RoundedCornerShape(16.dp))
           .clickable(onClick = onProfileClick)
           .padding(horizontal = 4.dp, vertical = 2.dp)
+          .testTag("kids_topbar_profile_switcher")
       ) {
         Box(
           contentAlignment = Alignment.Center,
           modifier = Modifier
             .size(38.dp)
             .clip(CircleShape)
-            .background(Color(0xFFFACC15).copy(alpha = 0.24f))
+            .background(profileAccent.copy(alpha = 0.35f))
         ) {
-          Text(text = rank.emoji, fontSize = 20.sp)
+          Text(text = activeProfile.avatarEmoji, fontSize = 20.sp)
         }
         Column(modifier = Modifier.weight(1f)) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+          ) {
+            Text(
+              text = displayName,
+              color = Color.White,
+              fontSize = 15.sp,
+              fontWeight = FontWeight.ExtraBold,
+              maxLines = 1,
+              overflow = TextOverflow.Ellipsis,
+              modifier = Modifier.weight(1f, fill = false)
+            )
+            Text(
+              text = "▾",
+              color = Color(0xFF99F6E4),
+              fontSize = 13.sp,
+              fontWeight = FontWeight.ExtraBold
+            )
+          }
           Text(
-            text = displayName,
-            color = Color.White,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.ExtraBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-          )
-          Text(
-            text = res.getString(R.string.kids_mode_topbar_badge),
+            text = if (profileCount > 1) {
+              "${res.getString(R.string.kids_profiles_switch_hint)} (${MemoryFlashcardManager.formatNumber(profileCount, isArabic)})"
+            } else {
+              res.getString(R.string.kids_profiles_switch_hint)
+            },
             color = Color(0xFF99F6E4),
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
-            maxLines = 1
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
           )
         }
       }
@@ -720,6 +775,7 @@ private fun KidsRewardsVaultTab(
 @Composable
 private fun KidsPracticeHubTab(
   displayName: String,
+  profilesState: KidsProfilesState,
   rewards: KidsRewardsState,
   kidsState: KidsClassroomUiState,
   analysisSummaries: Map<Int, SurahAnalysisSummary>,
@@ -727,6 +783,7 @@ private fun KidsPracticeHubTab(
   isDark: Boolean,
   res: Resources,
   onEditNameClick: () -> Unit,
+  onQuickSwitchProfile: (String) -> Unit,
   onSelectQari: (KidsTeacherQari) -> Unit,
   onSelectDifficulty: (KidsDifficultyLevel) -> Unit,
   onSetAyahRepeat: (Int) -> Unit,
@@ -735,6 +792,7 @@ private fun KidsPracticeHubTab(
   onToggleRepeatFromMistake: (Boolean) -> Unit,
   onOpenSurahAnalysis: (Int) -> Unit,
   onDownloadTajweedPages: () -> Unit,
+  onReplayTutorial: () -> Unit,
   onSwitchToNormalMode: () -> Unit
 ) {
   val context = LocalContext.current
@@ -779,6 +837,70 @@ private fun KidsPracticeHubTab(
           res = res,
           onEditNameClick = onEditNameClick
         )
+      }
+
+      // Multi-Kid Family Profiles Switcher Card
+      item(key = "hub_family_profiles") {
+        Surface(
+          shape = RoundedCornerShape(22.dp),
+          color = if (isDark) Color(0xFF0F2D3D) else Color.White,
+          border = BorderStroke(1.dp, Color(0xFF0D9488).copy(alpha = 0.28f)),
+          shadowElevation = 2.dp,
+          modifier = Modifier
+            .fillMaxWidth()
+            .testTag("kids_hub_profiles_card")
+        ) {
+          Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+          ) {
+            Text(
+              text = "👨‍👩‍👧‍👦 ${res.getString(R.string.kids_profiles_title)}",
+              style = MaterialTheme.typography.titleMedium,
+              fontWeight = FontWeight.ExtraBold
+            )
+            Text(
+              text = res.getString(R.string.kids_profiles_subtitle),
+              style = MaterialTheme.typography.bodySmall,
+              color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            FlowRow(
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+              profilesState.profiles.forEach { profile ->
+                val selected = profile.id == profilesState.activeProfileId
+                val labelName = profile.name.ifBlank {
+                  res.getString(R.string.kids_achievements_default_name)
+                }
+                FilterChip(
+                  selected = selected,
+                  onClick = { onQuickSwitchProfile(profile.id) },
+                  label = {
+                    Text(
+                      text = "${profile.avatarEmoji} $labelName",
+                      fontWeight = FontWeight.Bold
+                    )
+                  },
+                  modifier = Modifier.defaultMinSize(minHeight = 44.dp)
+                )
+              }
+            }
+            OutlinedButton(
+              onClick = onEditNameClick,
+              shape = RoundedCornerShape(14.dp),
+              modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 48.dp)
+                .testTag("kids_hub_manage_profiles_btn")
+            ) {
+              Text(
+                text = "＋ ${res.getString(R.string.kids_profiles_manage_btn)}",
+                fontWeight = FontWeight.Bold
+              )
+            }
+          }
+        }
       }
 
       // Offline Tajweed Mushaf Pages Card (604 pages for offline Kids & Normal Mode)
@@ -1089,6 +1211,48 @@ private fun KidsPracticeHubTab(
                 onCheckedChange = onToggleRepeatFromMistake
               )
             }
+          }
+        }
+      }
+
+      // Replay First-Launch App Tutorial Card
+      item(key = "hub_replay_tutorial") {
+        Surface(
+          onClick = onReplayTutorial,
+          shape = RoundedCornerShape(22.dp),
+          color = if (isDark) Color(0xFF0F2D3D) else Color.White,
+          border = BorderStroke(1.dp, Color(0xFF0EA5E9).copy(alpha = 0.28f)),
+          shadowElevation = 2.dp,
+          modifier = Modifier
+            .fillMaxWidth()
+            .testTag("kids_hub_replay_tutorial_card")
+        ) {
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+          ) {
+            Text(text = "🎓", fontSize = 24.sp)
+            Column(modifier = Modifier.weight(1f)) {
+              Text(
+                text = res.getString(R.string.tutorial_replay_title),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.ExtraBold
+              )
+              Text(
+                text = res.getString(R.string.tutorial_replay_subtitle),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+              )
+            }
+            Text(
+              text = if (isArabic) "←" else "→",
+              fontSize = 18.sp,
+              fontWeight = FontWeight.Bold,
+              color = MaterialTheme.colorScheme.primary
+            )
           }
         }
       }

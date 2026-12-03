@@ -23,6 +23,7 @@ import com.quran.data.model.SuraAyah
 import com.quran.labs.androidquran.data.Constants
 import com.quran.labs.androidquran.kidsclassroom.KidsModeActivity
 import com.quran.labs.androidquran.kidsclassroom.KidsModeTab
+import com.quran.labs.androidquran.kidsclassroom.KidsOnboardingTutorialActivity
 import com.quran.labs.androidquran.presenter.data.QuranDataPresenter
 import com.quran.labs.androidquran.service.QuranDownloadService
 import com.quran.labs.androidquran.service.util.DefaultDownloadReceiver
@@ -524,10 +525,14 @@ class QuranDataActivity : AppCompatActivity(), SimpleDownloadListener, OnRequest
       } else {
         val isNormalLaunch = intent?.action == null || intent?.action == Intent.ACTION_MAIN
         val destination = targetIntent()
-        val nextIntent = if (isNormalLaunch && AnnouncementActivity.shouldShow(quranSettings)) {
-          AnnouncementActivity.createIntent(this, destination)
-        } else {
-          destination
+        val nextIntent = when {
+          isNormalLaunch && KidsOnboardingTutorialActivity.shouldShow(this) -> {
+            KidsOnboardingTutorialActivity.createIntent(this, destination)
+          }
+          isNormalLaunch && AnnouncementActivity.shouldShow(quranSettings) -> {
+            AnnouncementActivity.createIntent(this, destination)
+          }
+          else -> destination
         }
         startActivity(nextIntent)
       }

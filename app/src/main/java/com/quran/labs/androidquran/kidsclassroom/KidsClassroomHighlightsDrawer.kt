@@ -124,6 +124,36 @@ class KidsClassroomHighlightsDrawer(
     val startMushafPos = turn.wordStartIdx + 1
     val endMushafPos = (turn.wordStartIdx + turn.uthmaniWords.size).coerceAtLeast(startMushafPos)
 
+    // First, softly frame all other words of the active Ayah (for multi-turn long Ayahs)
+    // so the entire Ayah being practiced stays unmistakably visible on the Mushaf page.
+    val totalAyahWords = state.ayahWords.size.coerceAtLeast(endMushafPos)
+    if (totalAyahWords > (endMushafPos - startMushafPos + 1)) {
+      fillPaint.color = if (isNight) Color.argb(26, 250, 204, 21) else Color.argb(22, 245, 158, 11)
+      borderPaint.color = if (isNight) Color.argb(72, 250, 204, 21) else Color.argb(65, 217, 119, 6)
+      borderPaint.strokeWidth = 1.0f * density
+      for (pos in 1..totalAyahWords) {
+        if (pos in startMushafPos..endMushafPos) continue
+        val wordBoundsList = glyphsCoords.getBoundsForWord(targetAyah, pos, expandBounds = true) ?: continue
+        val mappedRects = mutableListOf<RectF>()
+        for (rawBounds in wordBoundsList) {
+          tempWordRect.set(rawBounds)
+          trimAwayMedallions(tempWordRect, medallionRects)
+          if (tempWordRect.width() <= 0.5f || tempWordRect.height() <= 0.5f) continue
+          val mapped = RectF()
+          image.imageMatrix.mapRect(mapped, tempWordRect)
+          mapped.offset(image.paddingLeft.toFloat(), image.paddingTop.toFloat())
+          mergeIntoSameLineRects(mappedRects, mapped)
+        }
+        for (rect in mappedRects) {
+          pillRect.set(rect)
+          pillRect.inset(1.2f * density, 1.2f * density)
+          val radius = (5f * density).coerceAtMost(pillRect.height() * 0.24f)
+          canvas.drawRoundRect(pillRect, radius, radius, fillPaint)
+          canvas.drawRoundRect(pillRect, radius, radius, borderPaint)
+        }
+      }
+    }
+
     for (mushafWordPos in startMushafPos..endMushafPos) {
       val wordBoundsList = glyphsCoords.getBoundsForWord(
         targetAyah,
@@ -291,21 +321,21 @@ class KidsClassroomHighlightsDrawer(
         val isChildReciting = stage == ClassroomStage.CHILD_RECITING
         WordVisualStyle(
           fillColor = if (isChildReciting) {
-            if (isNight) Color.argb(38, 56, 189, 248) else Color.argb(26, 14, 165, 233)
+            if (isNight) Color.argb(46, 56, 189, 248) else Color.argb(34, 14, 165, 233)
           } else {
-            if (isNight) Color.argb(24, 148, 163, 184) else Color.argb(18, 13, 148, 136)
+            if (isNight) Color.argb(32, 45, 212, 191) else Color.argb(26, 13, 148, 136)
           },
           borderColor = if (isChildReciting) {
-            Color.argb(150, 2, 132, 199)
+            Color.argb(185, 2, 132, 199)
           } else {
-            Color.argb(95, 13, 148, 136)
+            Color.argb(130, 13, 148, 136)
           },
           accentColor = if (isChildReciting) {
-            Color.argb(180, 2, 132, 199)
+            Color.argb(215, 2, 132, 199)
           } else {
-            Color.argb(115, 13, 148, 136)
+            Color.argb(155, 13, 148, 136)
           },
-          borderWidthDp = 1.2f,
+          borderWidthDp = if (isChildReciting) 1.5f else 1.25f,
           badgeLabel = null,
           badgeBgColor = Color.TRANSPARENT
         )
