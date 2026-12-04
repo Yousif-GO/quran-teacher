@@ -1162,5 +1162,124 @@ class KidsClassroomTest {
       KidsOnboardingTutorialActivity.resetForTests(context)
     }
   }
+
+  @Test
+  fun testSurahs1And112To114GraderFixesSilatHaSukoonBpeWaslAndOpeningFormula() {
+    // 1. Silat Ha (112:4 لَّهُۥ -> لَّهُو vs ONNX لَهُ)
+    assertThat(QuranRecitationGrader.matchesPhoneticRasm("لَهُ", "لَّهُو", "لَّهُو")).isTrue()
+    assertThat(QuranRecitationGrader.matchesPhoneticRasm("بِهِ", "بِهِي", "بِهِي")).isTrue()
+    assertThat(QuranRecitationGrader.matchesPhoneticRasm("لهو", "هو", "هو")).isFalse()
+
+    // 2. Surah 112:4 with minshawi_teacher لَّهُو + Madd al-Iwad + Waqf tanween
+    val turn112A4 = TurnSpec(
+      turnIndex = 0,
+      totalTurns = 1,
+      wordStartIdx = 0,
+      wordEndIdx = 4,
+      qariStartSec = 0.0,
+      qariEndSec = 3.0,
+      kidsStartSec = 0.0,
+      kidsEndSec = 0.0,
+      contiguousPlayback = true,
+      cutReason = "end",
+      uthmaniWords = listOf("وَلَمْ", "يَكُن", "لَّهُۥ", "كُفُوًا", "أَحَدٌۢ"),
+      normalizedWords = listOf("وَلَمْ", "يَكُن", "لَّهُو", "كُفُوًا", "أَحَدٌ"),
+      qariOnnxWords = listOf("وَلَمْ", "يَكُن", "لَّهُو", "كُفُوًا", "أَحَدٌ"),
+      tokenIds = emptyList()
+    )
+    val res112A4 = QuranRecitationGrader.gradeDecodedWords(
+      suraAyah = SuraAyah(112, 4),
+      turn = turn112A4,
+      hypWords = listOf("وَلَم", "يَكُن", "لَهُ", "كُفُوَا", "أَحَدُ"),
+      wordConfidences = floatArrayOf(0.99f, 0.99f, 0.99f, 0.99f, 0.99f),
+      passThresholdPercent = 80.0,
+      minWordAccuracy = 0.72
+    )
+    assertThat(res112A4.passed).isTrue()
+    assertThat(res112A4.scorePercent).isAtLeast(95.0)
+    assertThat(res112A4.wordGrades.all { it.status == WordGradeStatus.CORRECT }).isTrue()
+
+    // 3. Idgham Bila Ghunnah (يَكُن لَّهُ -> يَكُلَّهُ)
+    val idghamRes = QuranRecitationGrader.gradeDecodedWords(
+      suraAyah = SuraAyah(112, 4),
+      turn = turn112A4,
+      hypWords = listOf("وَلَم", "يَكُلَّهُ", "كُفُوًا", "أَحَدٌ"),
+      wordConfidences = floatArrayOf(0.98f, 0.98f, 0.98f, 0.98f, 0.98f),
+      passThresholdPercent = 80.0,
+      minWordAccuracy = 0.72
+    )
+    assertThat(idghamRes.passed).isTrue()
+    assertThat(idghamRes.wordGrades[1].status).isEqualTo(WordGradeStatus.CORRECT)
+    assertThat(idghamRes.wordGrades[2].status).isEqualTo(WordGradeStatus.CORRECT)
+
+    // 4. Sukoon-free BPE decode confidences keep STRICT(90) passing even when tokenIds use sukoon IDs
+    val vocab = Array(1025) { "" }
+    vocab[10] = "\u2581وَلَم"
+    vocab[11] = "\u2581يَكُن"
+    vocab[12] = "\u2581لَهُ"
+    vocab[500] = "\u2581وَلَمْ"
+    vocab[1024] = "<blk>"
+    fun mkFrame(tok: Int): FloatArray = FloatArray(1025) { -12f }.apply { this[tok] = -0.02f }
+    val logprobs = arrayOf(mkFrame(10), mkFrame(1024), mkFrame(11), mkFrame(1024), mkFrame(12))
+    val sukoonTurn = TurnSpec(
+      turnIndex = 0,
+      totalTurns = 1,
+      wordStartIdx = 0,
+      wordEndIdx = 2,
+      qariStartSec = 0.0,
+      qariEndSec = 2.0,
+      kidsStartSec = 0.0,
+      kidsEndSec = 0.0,
+      contiguousPlayback = true,
+      cutReason = "end",
+      uthmaniWords = listOf("وَلَمْ", "يَكُن", "لَّهُۥ"),
+      normalizedWords = listOf("وَلَمْ", "يَكُن", "لَّهُو"),
+      qariOnnxWords = listOf("وَلَمْ", "يَكُن", "لَّهُو"),
+      tokenIds = listOf(500, 11, 12)
+    )
+    val evalStrict = QuranRecitationGrader.evaluateTurn(
+      suraAyah = SuraAyah(112, 4),
+      turn = sukoonTurn,
+      logprobs = logprobs,
+      vocab = vocab,
+      blankId = 1024,
+      passThresholdPercent = 90.0,
+      minWordAccuracy = 0.85
+    )
+    assertThat(evalStrict.passed).isTrue()
+    assertThat(evalStrict.scorePercent).isAtLeast(96.0)
+
+    // 5. Leading Isti'adhah + Basmalah stripped cleanly on Ayah 1 of Surah 112
+    val turn112A1 = TurnSpec(
+      turnIndex = 0,
+      totalTurns = 1,
+      wordStartIdx = 0,
+      wordEndIdx = 3,
+      qariStartSec = 0.0,
+      qariEndSec = 2.0,
+      kidsStartSec = 0.0,
+      kidsEndSec = 0.0,
+      contiguousPlayback = true,
+      cutReason = "end",
+      uthmaniWords = listOf("قُلْ", "هُوَ", "ٱللَّهُ", "أَحَدٌ"),
+      normalizedWords = listOf("قُلْ", "هُوَ", "اللَّهُ", "أَحَدٌ"),
+      qariOnnxWords = listOf("قُلْ", "هُوَ", "اللَّهُ", "أَحَدٌ"),
+      tokenIds = emptyList()
+    )
+    val openingRes = QuranRecitationGrader.gradeDecodedWords(
+      suraAyah = SuraAyah(112, 1),
+      turn = turn112A1,
+      hypWords = listOf(
+        "أعوذ", "بالله", "من", "الشيطان", "الرجيم",
+        "بسم", "الله", "الرحمن", "الرحيم",
+        "قُل", "هُوَ", "اللَّهُ", "أَحَدٌ"
+      ),
+      wordConfidences = floatArrayOf(0.96f, 0.96f, 0.96f, 0.96f),
+      passThresholdPercent = 80.0,
+      minWordAccuracy = 0.72
+    )
+    assertThat(openingRes.passed).isTrue()
+    assertThat(openingRes.scorePercent).isAtLeast(95.0)
+  }
 }
 

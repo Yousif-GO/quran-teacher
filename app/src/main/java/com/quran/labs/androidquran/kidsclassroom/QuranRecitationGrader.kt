@@ -42,6 +42,20 @@ object QuranRecitationGrader {
 
   private const val SHADDAH = '\u0651'
   private const val SUKOON = '\u0652'
+  private const val FATHA = '\u064E'
+  private const val DAMMA = '\u064F'
+  private const val KASRA = '\u0650'
+  private const val FATHATAN = '\u064B'
+  private const val DAMMATAN = '\u064C'
+  private const val KASRATAN = '\u064D'
+
+  private val ISTIADHAH_RASMS = listOf("عوذ", "بلله", "من", "لشيطن", "لرجيم")
+  private val BASMALAH_RASMS = listOf("بسم", "لله", "لرحمن", "لرحيم")
+
+  data class DecodedWordsWithConfidences(
+    val words: List<String>,
+    val wordConfidences: FloatArray
+  )
 
   /**
    * Produces a `TurnEvaluationResult` when VAD detects no speech (`peakRms < 0.004f` or `< 100ms`).
@@ -82,10 +96,67 @@ object QuranRecitationGrader {
     logprobs: Array<FloatArray>,
     vocab: Array<String>,
     blankId: Int = FastConformerAsrEngine.BLANK_ID
-  ): List<String> {
-    if (logprobs.isEmpty()) return emptyList()
-    val sb = StringBuilder()
+  ): List<String> = greedyCtcDecodeWithConfidences(logprobs, vocab, blankId).words
+
+  /**
+   * Greedy CTC decoding that also tracks the true per-word mean peak BPE posterior
+   * `exp(logprobs[t, bestId])`. Because `fastconformer_full_mixed.onnx` emits sukoon-free BPE
+   * tokens while JSON `token_ids` may include sukoon variants, using decoded-word posteriors
+   * prevents false confidence penalties on correctly recited words.
+   */
+  fun greedyCtcDecodeWithConfidences(
+    logprobs: Array<FloatArray>,
+    vocab: Array<String>,
+    blankId: Int = FastConformerAsrEngine.BLANK_ID
+  ): DecodedWordsWithConfidences {
+    if (logprobs.isEmpty()) {
+      return DecodedWordsWithConfidences(emptyList(), FloatArray(0))
+    }
+
+    val words = mutableListOf<String>()
+    val confs = mutableListOf<Float>()
+    val curWord = StringBuilder()
+    var curProbSum = 0f
+    var curPieceCount = 0
+
+    fun flushWord() {
+      val trimmed = curWord.toString().trim()
+      if (trimmed.isNotEmpty()) {
+        val avgConf = if (curPieceCount > 0) (curProbSum / curPieceCount).coerceIn(0f, 1f) else 0f
+        for (part in trimmed.split(Regex("\\s+")).filter { it.isNotEmpty() }) {
+          words.add(part)
+          confs.add(avgConf)
+        }
+      }
+      curWord.setLength(0)
+      curProbSum = 0f
+      curPieceCount = 0
+    }
+
     var prevId = -1
+    var runMaxLogProb = -30f
+    var runActiveId = -1
+
+    fun emitPiece(tokId: Int, peakLogProb: Float) {
+      if (tokId == blankId || tokId !in vocab.indices) return
+      val piece = vocab[tokId]
+      if (piece.isEmpty()) return
+      val prob = exp(peakLogProb.coerceIn(-30f, 0f))
+      if (piece.startsWith('\u2581')) {
+        flushWord()
+        val body = piece.substring(1)
+        if (body.isNotEmpty()) {
+          curWord.append(body)
+          curProbSum += prob
+          curPieceCount++
+        }
+      } else {
+        curWord.append(piece)
+        curProbSum += prob
+        curPieceCount++
+      }
+    }
+
     for (t in logprobs.indices) {
       val frame = logprobs[t]
       if (frame.isEmpty()) continue
@@ -97,16 +168,28 @@ object QuranRecitationGrader {
           bestId = c
         }
       }
-      if (bestId != prevId) {
-        if (bestId != blankId && bestId in vocab.indices) {
-          sb.append(vocab[bestId])
+      if (bestId == prevId) {
+        if (bestVal > runMaxLogProb) runMaxLogProb = bestVal
+      } else {
+        if (runActiveId != -1) {
+          emitPiece(runActiveId, runMaxLogProb)
         }
         prevId = bestId
+        if (bestId != blankId) {
+          runActiveId = bestId
+          runMaxLogProb = bestVal
+        } else {
+          runActiveId = -1
+          runMaxLogProb = -30f
+        }
       }
     }
-    val text = sb.toString().replace('\u2581', ' ').trim()
-    if (text.isEmpty()) return emptyList()
-    return text.split(Regex("\\s+")).filter { it.isNotEmpty() }
+    if (runActiveId != -1) {
+      emitPiece(runActiveId, runMaxLogProb)
+    }
+    flushWord()
+
+    return DecodedWordsWithConfidences(words, confs.toFloatArray())
   }
 
   /**
@@ -139,6 +222,17 @@ object QuranRecitationGrader {
   ): Boolean = matchesPhoneticRasm(hypWord, refNormWord, qariOnnxWord)
 
   /**
+   * Strips Uthmani Silat Ha prolongation suffixes (`ۥ` -> `و`, `ۦ` -> `ي`) when the normalized
+   * dataset expands `لَّهُۥ -> لَّهُو` or `بِهِۦ -> بِهِي` while the ASR model decodes `لَهُ`/`بِهِ`.
+   */
+  private fun stripTrailingSilatHa(rasm: String): String {
+    if (rasm.length >= 3 && (rasm.endsWith("هو") || rasm.endsWith("هي"))) {
+      return rasm.substring(0, rasm.length - 1)
+    }
+    return rasm
+  }
+
+  /**
    * Checks whether `hypWord` matches either `refNormWord` or `qariOnnxWord` in Rasm skeleton.
    */
   fun matchesPhoneticRasm(hypWord: String, refNormWord: String, qariOnnxWord: String): Boolean {
@@ -149,6 +243,12 @@ object QuranRecitationGrader {
     if (hr.isEmpty() && rr.isEmpty()) return true
     if (hr.isEmpty() || rr.isEmpty()) return false
     if (hr == rr || hr == qr) return true
+
+    // Uthmani Silat Ha tolerance (e.g. 112:4 لَّهُۥ -> لَّهُو vs ONNX لَهُ, 757 verses in Quran)
+    val hrSilat = stripTrailingSilatHa(hr)
+    val rrSilat = stripTrailingSilatHa(rr)
+    val qrSilat = stripTrailingSilatHa(qr)
+    if (hrSilat == rrSilat || hrSilat == qrSilat) return true
 
     // Only allow fuzzy >= 0.88 on long words (rr.length >= 5) so short words like صراط / الضالين
     // strictly require exact consonant skeleton match.
@@ -169,25 +269,35 @@ object QuranRecitationGrader {
   fun hasTashkeelMismatch(
     hypWord: String,
     refNormWord: String,
-    qariOnnxWord: String = refNormWord
-  ): Boolean = findTashkeelMismatch(hypWord, refNormWord, qariOnnxWord)
+    qariOnnxWord: String = refNormWord,
+    isFinalWord: Boolean = false
+  ): Boolean = findTashkeelMismatch(hypWord, refNormWord, qariOnnxWord, isFinalWord)
 
   /**
    * Checks whether `hypWord` has an explicit active vowel (internal or ending harakah) that
    * conflicts with **both** `refNormWord` and `qariOnnxWord`.
    */
-  fun findTashkeelMismatch(hypWord: String, refNormWord: String, qariOnnxWord: String): Boolean {
+  fun findTashkeelMismatch(
+    hypWord: String,
+    refNormWord: String,
+    qariOnnxWord: String,
+    isFinalWord: Boolean = false
+  ): Boolean {
     val effectiveQari = qariOnnxWord.ifEmpty { refNormWord }
-    val conflictsWithRef = hasExplicitVowelConflict(hypWord, refNormWord)
-    val conflictsWithQari = hasExplicitVowelConflict(hypWord, effectiveQari)
+    val conflictsWithRef = hasExplicitVowelConflict(hypWord, refNormWord, isFinalWord)
+    val conflictsWithQari = hasExplicitVowelConflict(hypWord, effectiveQari, isFinalWord)
     return conflictsWithRef && conflictsWithQari
   }
 
-  private fun hasExplicitVowelConflict(hypWord: String, targetWord: String): Boolean {
+  private fun hasExplicitVowelConflict(
+    hypWord: String,
+    targetWord: String,
+    isFinalWord: Boolean
+  ): Boolean {
     // 1. Check final active vowel (ignoring trailing shaddah/sukoon)
     val hypFinal = extractFinalActiveVowel(hypWord)
     val targetFinal = extractFinalActiveVowel(targetWord)
-    if (hypFinal != null && targetFinal != null && !vowelsCompatible(hypFinal, targetFinal)) {
+    if (hypFinal != null && targetFinal != null && !vowelsCompatible(hypFinal, targetFinal, isFinalWord)) {
       return true
     }
 
@@ -200,20 +310,23 @@ object QuranRecitationGrader {
       for (i in hypPairs.indices) {
         val (hCons, hVowel) = hypPairs[i]
         val (tCons, tVowel) = targetPairs[i]
-        if (hCons == tCons && hVowel != null && tVowel != null && !vowelsCompatible(hVowel, tVowel)) {
+        val isLastCons = isFinalWord && i == hypPairs.lastIndex
+        if (hCons == tCons && hVowel != null && tVowel != null && !vowelsCompatible(hVowel, tVowel, isLastCons)) {
           return true
         }
       }
     } else {
       // Align consonant-by-consonant when an alef/hamza carrier differs in length
       var tIdx = 0
-      for ((hCons, hVowel) in hypPairs) {
+      for ((idx, pair) in hypPairs.withIndex()) {
+        val (hCons, hVowel) = pair
         while (tIdx < targetPairs.size && targetPairs[tIdx].first != hCons) {
           tIdx++
         }
         if (tIdx < targetPairs.size) {
           val tVowel = targetPairs[tIdx].second
-          if (hVowel != null && tVowel != null && !vowelsCompatible(hVowel, tVowel)) {
+          val isLastCons = isFinalWord && idx == hypPairs.lastIndex
+          if (hVowel != null && tVowel != null && !vowelsCompatible(hVowel, tVowel, isLastCons)) {
             return true
           }
           tIdx++
@@ -223,10 +336,15 @@ object QuranRecitationGrader {
     return false
   }
 
-  private fun vowelsCompatible(v1: Char, v2: Char): Boolean {
+  private fun vowelsCompatible(v1: Char, v2: Char, allowWaqfTanween: Boolean = false): Boolean {
     if (v1 == v2) return true
-    // Treat tanween and its corresponding short vowel as distinct unless identical,
-    // except when pause/mad normalization converts fathatan to fatha before alef.
+    // Madd al-Iwad pause/connected normalization converts fathatan <-> fatha (e.g. كُفُوًا <-> كُفُوَا)
+    if ((v1 == FATHATAN && v2 == FATHA) || (v1 == FATHA && v2 == FATHATAN)) return true
+    // On final word of an Ayah/turn, Waqf relaxes tanween dammatan/kasratan to damma/kasra (e.g. أَحَدٌ <-> أَحَدُ)
+    if (allowWaqfTanween) {
+      if ((v1 == DAMMATAN && v2 == DAMMA) || (v1 == DAMMA && v2 == DAMMATAN)) return true
+      if ((v1 == KASRATAN && v2 == KASRA) || (v1 == KASRA && v2 == KASRATAN)) return true
+    }
     return false
   }
 
@@ -287,7 +405,7 @@ object QuranRecitationGrader {
     passThresholdPercent: Double = 65.0,
     minWordAccuracy: Double = 0.65
   ): TurnEvaluationResult {
-    val hypWords = greedyCtcDecode(logprobs, vocab, blankId)
+    val decoded = greedyCtcDecodeWithConfidences(logprobs, vocab, blankId)
     val wordConfidences = computeSelectiveMonotonicTokenConfidences(
       turn = turn,
       logprobs = logprobs,
@@ -296,11 +414,167 @@ object QuranRecitationGrader {
     return gradeDecodedWords(
       suraAyah = suraAyah,
       turn = turn,
-      hypWords = hypWords,
+      hypWords = decoded.words,
       wordConfidences = wordConfidences,
       passThresholdPercent = passThresholdPercent,
-      minWordAccuracy = minWordAccuracy
+      minWordAccuracy = minWordAccuracy,
+      decodedHypConfidences = decoded.wordConfidences
     )
+  }
+
+  private fun stripLeadingOpeningFormula(
+    suraAyah: SuraAyah,
+    turn: TurnSpec,
+    hypWords: List<String>,
+    hypConfs: FloatArray?
+  ): Pair<List<String>, FloatArray?> {
+    if (suraAyah.ayah != 1 || turn.turnIndex != 0 || hypWords.isEmpty()) {
+      return hypWords to hypConfs
+    }
+    var idx = 0
+
+    // 1. Strip optional leading Isti'adhah (أعوذ بالله من الشيطان الرجيم) on Ayah 1
+    if (hypWords.size - idx > 2) {
+      val firstRasm = phoneticRasm(hypWords[idx])
+      if (firstRasm == "عوذ" || firstRasm == "عوذبلله") {
+        var scan = idx
+        var matched = 0
+        while (scan < hypWords.size && scan - idx < 6) {
+          val r = phoneticRasm(hypWords[scan])
+          if (ISTIADHAH_RASMS.any { it == r || (r.length >= 4 && it.contains(r)) } || r == "عوذبلله") {
+            matched++
+            scan++
+          } else {
+            break
+          }
+        }
+        if (matched >= 2 && scan < hypWords.size) {
+          idx = scan
+        }
+      }
+    }
+
+    // 2. Strip optional leading Basmalah on Ayah 1 when Surah != 1
+    if (suraAyah.sura != 1 && hypWords.size - idx > 2) {
+      val firstRasm = phoneticRasm(hypWords[idx])
+      if (firstRasm == "بسم" || firstRasm == "بسملله") {
+        var scan = idx
+        var matched = 0
+        while (scan < hypWords.size && scan - idx < 5) {
+          val r = phoneticRasm(hypWords[scan])
+          if (BASMALAH_RASMS.contains(r) || r == "بسملله") {
+            matched++
+            scan++
+          } else {
+            break
+          }
+        }
+        if (matched >= 2 && scan < hypWords.size) {
+          idx = scan
+        }
+      }
+    }
+
+    if (idx == 0) return hypWords to hypConfs
+    val slicedWords = hypWords.subList(idx, hypWords.size)
+    val slicedConfs = hypConfs?.copyOfRange(min(idx, hypConfs.size), hypConfs.size)
+    return slicedWords to slicedConfs
+  }
+
+  private fun matchesMergedTwoRefWords(
+    hypWord: String,
+    r1Norm: String,
+    r1Qari: String,
+    r2Norm: String,
+    r2Qari: String
+  ): Boolean {
+    val hr = stripTrailingSilatHa(phoneticRasm(hypWord))
+    if (hr.length < 3) return false
+    val pairs = listOf(
+      stripTrailingSilatHa(phoneticRasm(r1Norm)) to stripTrailingSilatHa(phoneticRasm(r2Norm)),
+      stripTrailingSilatHa(phoneticRasm(r1Qari.ifEmpty { r1Norm })) to
+        stripTrailingSilatHa(phoneticRasm(r2Qari.ifEmpty { r2Norm }))
+    )
+    for ((a, b) in pairs) {
+      if (a.isEmpty() || b.isEmpty()) continue
+      if (hr == a + b) return true
+      // Idgham Bila Ghunnah / Noon Sakinah assimilation into Lam or Ra (e.g. يَكُن لَّهُ -> يَكُلَّهُ)
+      if (a.endsWith('ن') && (b.startsWith('ل') || b.startsWith('ر'))) {
+        if (hr == a.dropLast(1) + b) return true
+      }
+      // Identical boundary consonant assimilation (e.g. مِن نَّعِيم -> مِنَّعِيم)
+      if (a.last() == b.first() && hr == a + b.drop(1)) return true
+      if ((a + b).length >= 5 && similarityRatio(a + b, hr) >= 0.88) return true
+    }
+    return false
+  }
+
+  private fun normalizeWaslAndSplitHypotheses(
+    refNormWords: List<String>,
+    qariOnnxWords: List<String>,
+    hypWords: List<String>,
+    hypConfs: FloatArray?
+  ): Pair<List<String>, FloatArray?> {
+    if (hypWords.isEmpty() || refNormWords.isEmpty()) return hypWords to hypConfs
+    val outWords = mutableListOf<String>()
+    val outConfs = mutableListOf<Float>()
+    var h = 0
+    while (h < hypWords.size) {
+      val hw = hypWords[h]
+      val hc = hypConfs?.getOrElse(h) { 0f } ?: 0f
+
+      // Case 1: 2 adjacent hyp tokens form 1 reference word (e.g. "ال" + "فَلَقِ" -> "الْفَلَقِ")
+      if (h + 1 < hypWords.size) {
+        val combined = hw + hypWords[h + 1]
+        val combinedMatches = refNormWords.indices.any { idx ->
+          val rn = refNormWords[idx]
+          val rq = qariOnnxWords.getOrElse(idx) { rn }
+          matchesPhoneticRasm(combined, rn, rq)
+        }
+        val singleMatches = refNormWords.indices.any { idx ->
+          val rn = refNormWords[idx]
+          val rq = qariOnnxWords.getOrElse(idx) { rn }
+          matchesPhoneticRasm(hw, rn, rq)
+        }
+        if (combinedMatches && !singleMatches) {
+          outWords.add(combined)
+          val nextC = hypConfs?.getOrElse(h + 1) { hc } ?: hc
+          outConfs.add((hc + nextC) * 0.5f)
+          h += 2
+          continue
+        }
+      }
+
+      // Case 2: 1 merged Wasl/Idgham hyp token equals 2 consecutive reference words
+      val matchesAnySingle = refNormWords.indices.any { idx ->
+        val rn = refNormWords[idx]
+        val rq = qariOnnxWords.getOrElse(idx) { rn }
+        matchesPhoneticRasm(hw, rn, rq)
+      }
+      var expanded = false
+      if (!matchesAnySingle) {
+        for (idx in 0 until refNormWords.size - 1) {
+          val r1n = refNormWords[idx]
+          val r1q = qariOnnxWords.getOrElse(idx) { r1n }
+          val r2n = refNormWords[idx + 1]
+          val r2q = qariOnnxWords.getOrElse(idx + 1) { r2n }
+          if (matchesMergedTwoRefWords(hw, r1n, r1q, r2n, r2q)) {
+            outWords.add(r1n)
+            outWords.add(r2n)
+            outConfs.add(hc)
+            outConfs.add(hc)
+            expanded = true
+            break
+          }
+        }
+      }
+      if (!expanded) {
+        outWords.add(hw)
+        outConfs.add(hc)
+      }
+      h++
+    }
+    return outWords to (if (hypConfs != null) outConfs.toFloatArray() else null)
   }
 
   /**
@@ -312,7 +586,8 @@ object QuranRecitationGrader {
     hypWords: List<String>,
     wordConfidences: FloatArray,
     passThresholdPercent: Double = 65.0,
-    minWordAccuracy: Double = 0.65
+    minWordAccuracy: Double = 0.65,
+    decodedHypConfidences: FloatArray? = null
   ): TurnEvaluationResult {
     val nRef = turn.uthmaniWords.size
     if (nRef == 0) {
@@ -331,13 +606,27 @@ object QuranRecitationGrader {
       )
     }
 
+    val (strippedWords, strippedConfs) = stripLeadingOpeningFormula(
+      suraAyah = suraAyah,
+      turn = turn,
+      hypWords = hypWords,
+      hypConfs = decodedHypConfidences
+    )
+    val (effectiveHypWords, effectiveHypConfs) = normalizeWaslAndSplitHypotheses(
+      refNormWords = turn.normalizedWords,
+      qariOnnxWords = turn.qariOnnxWords,
+      hypWords = strippedWords,
+      hypConfs = strippedConfs
+    )
+
     val alignedHypIndices = alignReferenceToHypothesis(
       refNormWords = turn.normalizedWords,
       qariOnnxWords = turn.qariOnnxWords,
-      hypWords = hypWords
+      hypWords = effectiveHypWords
     )
 
     val grades = mutableListOf<WordGrade>()
+    val effectiveWordConfs = FloatArray(nRef)
     var rasmCorrectCount = 0
     var tashkeelCleanCount = 0
 
@@ -345,10 +634,12 @@ object QuranRecitationGrader {
       val uthmani = turn.uthmaniWords[i]
       val refNorm = turn.normalizedWords.getOrElse(i) { uthmani }
       val qariWord = turn.qariOnnxWords.getOrElse(i) { refNorm }
-      val conf = wordConfidences.getOrElse(i) { 0f }.coerceIn(0f, 1f)
+      val tokenConf = wordConfidences.getOrElse(i) { 0f }.coerceIn(0f, 1f)
       val hypIdx = alignedHypIndices[i]
 
       if (hypIdx == -1) {
+        val cappedConf = min(tokenConf, 0.25f)
+        effectiveWordConfs[i] = cappedConf
         grades.add(
           WordGrade(
             wordIndexInTurn = i,
@@ -356,16 +647,18 @@ object QuranRecitationGrader {
             uthmaniWord = uthmani,
             normalizedWord = refNorm,
             status = WordGradeStatus.MISSING,
-            tokenConfidence = conf,
+            tokenConfidence = cappedConf,
             matchedHypWord = null
           )
         )
         continue
       }
 
-      val hypWord = hypWords[hypIdx]
+      val hypWord = effectiveHypWords[hypIdx]
       val rasmOk = matchesPhoneticRasm(hypWord, refNorm, qariWord)
       if (!rasmOk) {
+        val cappedConf = min(tokenConf, 0.25f)
+        effectiveWordConfs[i] = cappedConf
         grades.add(
           WordGrade(
             wordIndexInTurn = i,
@@ -373,13 +666,17 @@ object QuranRecitationGrader {
             uthmaniWord = uthmani,
             normalizedWord = refNorm,
             status = WordGradeStatus.WORD_ERROR,
-            tokenConfidence = conf,
+            tokenConfidence = cappedConf,
             matchedHypWord = hypWord
           )
         )
       } else {
         rasmCorrectCount++
-        val hasTashkeelErr = findTashkeelMismatch(hypWord, refNorm, qariWord)
+        val decodedConf = effectiveHypConfs?.getOrElse(hypIdx) { 0f }?.coerceIn(0f, 1f) ?: 0f
+        val finalConf = max(tokenConf, decodedConf).coerceIn(0f, 1f)
+        effectiveWordConfs[i] = finalConf
+        val isFinalWord = i == nRef - 1
+        val hasTashkeelErr = findTashkeelMismatch(hypWord, refNorm, qariWord, isFinalWord)
         if (hasTashkeelErr) {
           grades.add(
             WordGrade(
@@ -388,7 +685,7 @@ object QuranRecitationGrader {
               uthmaniWord = uthmani,
               normalizedWord = refNorm,
               status = WordGradeStatus.TASHKEEL_ERROR,
-              tokenConfidence = conf,
+              tokenConfidence = finalConf,
               matchedHypWord = hypWord
             )
           )
@@ -401,7 +698,7 @@ object QuranRecitationGrader {
               uthmaniWord = uthmani,
               normalizedWord = refNorm,
               status = WordGradeStatus.CORRECT,
-              tokenConfidence = conf,
+              tokenConfidence = finalConf,
               matchedHypWord = hypWord
             )
           )
@@ -415,10 +712,11 @@ object QuranRecitationGrader {
     } else {
       0.0
     }
-    val sConf = if (wordConfidences.isNotEmpty()) {
+    val hasAnyConfSource = wordConfidences.isNotEmpty() || effectiveHypConfs != null
+    val sConf = if (hasAnyConfSource) {
       var sum = 0.0
       for (i in 0 until nRef) {
-        sum += wordConfidences.getOrElse(i) { 0f }.coerceIn(0f, 1f)
+        sum += effectiveWordConfs[i]
       }
       (sum / nRef.toDouble()).coerceIn(0.0, 1.0)
     } else {
